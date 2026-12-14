@@ -27,6 +27,7 @@ button.card{width:100%;text-align:left}
 .tag{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--tlb);color:var(--tl);font-weight:700;white-space:nowrap}
 .tag.or{background:var(--orb);color:var(--or)}.tag.ok{background:#e8f7ee;color:var(--ok)}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:17px;background:var(--tl);color:#fff;text-align:center;text-decoration:none;min-height:52px}
+#invList .tag,#contacts .tag{padding:10px 14px;font-size:15px;text-decoration:none}
 .btn.g{background:#fff;color:var(--tl);border:2px solid var(--tl)}.btn.r{background:#b91c1c}.btn.okb{background:var(--ok)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .lnk{border:0;background:none;color:var(--tl);font-weight:700;padding:6px 0;text-decoration:underline}
@@ -232,6 +233,15 @@ label.lb{font-size:14px;font-weight:700;color:var(--sub);display:flex;justify-co
  <div id="histList"></div>
 </div></div>
 
+<div class="page" id="p-inv"><div class="in">
+ <div class="top"><p class="t" data-t="invT"></p><button class="x" id="invX" aria-label="Close">✕</button></div>
+ <p class="s" data-t="inviteS"></p>
+ <div class="code" id="invCode"></div>
+ <div id="invList" style="display:flex;flex-direction:column;gap:8px"></div>
+ <button class="btn" id="invShare" data-t="shareCode"></button>
+ <button class="btn g" id="invLater" data-t="invLater"></button>
+</div></div>
+
 <!-- ALARM -->
 <div class="page" id="alarm" role="alertdialog" aria-labelledby="alT"><div class="in">
  <svg class="bell" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-11 0-18 8-18 19v13l-6 8h48l-6-8V25C50 14 43 6 32 6z" fill="#f59e0b"/><circle cx="32" cy="52" r="6" fill="#c2410c"/></svg>
@@ -268,7 +278,7 @@ const T={en:{
  missed:'Missed',taken:"I've taken it",snooze:'Remind me in 10 minutes',alarmT:'Time for your medicine',
  future:'This day has not come yet.',tapHint:'Tap a medicine to tick it when you have taken it.',
  hStart:'Started',hStop:'Stopped',hNone:'Nothing yet.',
- myFamily:'My family',sendCode:'Send code',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
+ myFamily:'My family',invT:'Invite your family',invLater:'Later, add my medicine first',sendCode:'Send code',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
  shareMsg:(n,c,u)=>n+' invites you to Sehati, to help with medicine reminders.\nOpen '+u+' , choose "Someone in my family", and enter the code: '+c,
  famSee:'What can family see?',acc1:'Alerts only',acc2:'Alerts + last 7 days',acc3:'Alerts + full history',contacts:'Contacts',
  joinH:'Look after someone',joinS:"Enter the invite code from their Sehati app.",join:'Join',noCode:'Code not found.',joinedT:n=>'Linked to '+n+'.',
@@ -300,7 +310,7 @@ const T={en:{
  missed:'Terlewat',taken:'Sudah saya minum',snooze:'Ingatkan 10 menit lagi',alarmT:'Waktunya minum obat',
  future:'Hari ini belum tiba.',tapHint:'Ketuk obat untuk mencentang setelah diminum.',
  hStart:'Mulai',hStop:'Dihentikan',hNone:'Belum ada.',
- myFamily:'Keluarga saya',sendCode:'Kirim kode',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
+ myFamily:'Keluarga saya',invT:'Undang keluarga Anda',invLater:'Nanti, tambah obat dulu',sendCode:'Kirim kode',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
  shareMsg:(n,c,u)=>n+' mengundang Anda ke Sehati untuk membantu pengingat obat.\nBuka '+u+' , pilih "Anggota keluarga saya", lalu masukkan kode: '+c,
  famSee:'Apa yang bisa dilihat keluarga?',acc1:'Peringatan saja',acc2:'Peringatan + 7 hari',acc3:'Peringatan + semua riwayat',contacts:'Kontak',
  joinH:'Menjaga seseorang',joinS:'Masukkan kode undangan dari aplikasi Sehati mereka.',join:'Gabung',noCode:'Kode tidak ditemukan.',joinedT:n=>'Terhubung dengan '+n+'.',
@@ -474,6 +484,9 @@ $('#stGo').onclick=async()=>{$('#stGo').disabled=true;
  try{const r=await q(sb.from('medicines').update({stopped_at:today(),stop_reason:why}).eq('id',STOP.id).select().single());MEDS=MEDS.map(m=>m.id===r.id?r:m);toast(t('stopToast'));closeAll();show('meds')}catch(e){upStop()}};
 
 // ---------- family ----------
+function contactCards(){const rel={r_wife:['Wife','Istri'],r_husband:['Husband','Suami'],r_son:['Son','Anak laki-laki'],r_daughter:['Daughter','Anak perempuan']};
+ return P.relatives.map(r=>{const wa=String(r.p||'').replace(/\D/g,'').replace(/^0/,'62');const rr=rel[r.r]?rel[r.r][lang==='id'?1:0]:''
+  return '<div class="card"><span class="ic">'+esc((r.n||'?')[0].toUpperCase())+'</span><span class="grow"><b>'+esc(r.n)+'</b>'+(rr?' <span class="s">· '+esc(rr)+'</span>':'')+'<br><span class="s">'+esc(r.p)+'</span></span>'+(wa?'<a class="tag ok" href="https://wa.me/'+wa+'?text='+encodeURIComponent(t('shareMsg')(P.name||'Sehati',P.invite_code,appUrl()))+'" target="_blank" rel="noopener">'+t('sendCode')+'</a>':'')+'</div>'}).join('')}
 function renderFam(){
  // people I look after
  $('#follow').innerHTML=FOLLOW.map(f=>{const td=today(),its=itemsFor(f.meds,f.p.meals,td),dn=its.filter(i=>doseOf(f.doses,i,td)),ms=its.filter(i=>isMissed(i,td,f.doses,f.p.notify_after));
@@ -485,12 +498,14 @@ function renderFam(){
  $$('#links [data-rm]').forEach(b=>b.onclick=async()=>{const l=LINKS.find(x=>x.relative_id===b.dataset.rm);if(!confirm(t('confirmRemove')(l.relative_name)))return;
   await q(sb.from('family_links').delete().eq('patient_id',ME).eq('relative_id',l.relative_id));LINKS=LINKS.filter(x=>x!==l);renderFam()});
  $$('#access .pill').forEach(b=>pressed(b,b.dataset.acc===P.family_access));
- const rel={r_wife:['Wife','Istri'],r_husband:['Husband','Suami'],r_son:['Son','Anak laki-laki'],r_daughter:['Daughter','Anak perempuan']};
  $('#contactsH').hidden=!P.relatives.length;
- $('#contacts').innerHTML=P.relatives.map(r=>{const wa=String(r.p||'').replace(/\D/g,'').replace(/^0/,'62');const rr=rel[r.r]?rel[r.r][lang==='id'?1:0]:'';
-  return '<div class="card"><span class="ic">'+esc((r.n||'?')[0].toUpperCase())+'</span><span class="grow"><b>'+esc(r.n)+'</b>'+(rr?' <span class="s">· '+esc(rr)+'</span>':'')+'<br><span class="s">'+esc(r.p)+'</span></span>'+(wa?'<a class="tag ok" href="https://wa.me/'+wa+'?text='+encodeURIComponent(t('shareMsg')(P.name||'Sehati',P.invite_code,appUrl()))+'" target="_blank" rel="noopener">'+t('sendCode')+'</a>':'')+'</div>'}).join('')}
+ $('#contacts').innerHTML=contactCards()}
 $('#access').onclick=async e=>{const b=e.target.closest('.pill');if(!b)return;const v=b.dataset.acc;await q(sb.from('profiles').update({family_access:v}).eq('id',ME));P.family_access=v;renderFam();toast(t('saved'))};
 const appUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
+// after onboarding: invite family first, then the add-medicine form
+function openInv(){$('#invCode').textContent=P.invite_code||'—';$('#invList').innerHTML=contactCards();open('p-inv')}
+$('#invX').onclick=$('#invLater').onclick=()=>openForm(null);
+$('#invShare').onclick=()=>$('#share').onclick();
 $('#share').onclick=async()=>{const msg=t('shareMsg')(P.name||'Sehati',P.invite_code,appUrl());
  if(navigator.share){try{await navigator.share({text:msg});return}catch(e){if(e.name==='AbortError')return}}
  window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener')};
@@ -580,7 +595,7 @@ async function boot(){
  }catch(e){$('#bootMsg').textContent=t('bootFail')+(e.message||e);return}
  $('#boot').remove();applyWords();
  const h=location.hash.slice(1);history.replaceState(null,'',location.pathname);
- show(h==='family'||(P.role==='fam'&&!MEDS.length)?'fam':'cal');if(h==='add')openForm(null);
+ show(h==='family'||(P.role==='fam'&&!MEDS.length)?'fam':'cal');if(h==='add')P.role==='me'?openInv():openForm(null);
  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
  checkAlarms();setInterval(checkAlarms,15000);
  // refresh family data every 2 minutes and when the app comes back to the front

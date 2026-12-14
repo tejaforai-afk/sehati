@@ -27,6 +27,7 @@ button.card{width:100%;text-align:left}
 .tag{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--tlb);color:var(--tl);font-weight:700;white-space:nowrap}
 .tag.or{background:var(--orb);color:var(--or)}.tag.ok{background:#e8f7ee;color:var(--ok)}
 .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:17px;background:var(--tl);color:#fff;text-align:center;text-decoration:none;min-height:52px}
+.btn.wa{display:flex;align-items:center;justify-content:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;font-size:17px;min-height:56px}
 #invList .tag,#contacts .tag{padding:10px 14px;font-size:15px;text-decoration:none}
 .tip{background:#fff7ed;border:2px solid #f97316;border-radius:12px;padding:12px;font-weight:600;color:#7c2d12}.tip p{margin:0 0 10px}.tip .btn{display:block;text-align:center;text-decoration:none}
 .btn.g{background:#fff;color:var(--tl);border:2px solid var(--tl)}.btn.r{background:#b91c1c}.btn.okb{background:var(--ok)}
@@ -252,7 +253,7 @@ label.lb{font-size:14px;font-weight:700;color:var(--sub);display:flex;justify-co
  <p class="s" data-t="inviteS"></p>
  <div class="code" id="invCode"></div>
  <div id="invList" style="display:flex;flex-direction:column;gap:8px"></div>
- <button class="btn" id="invShare" data-t="shareCode"></button>
+ <button class="btn" id="invShare"></button>
  <button class="btn g" id="invLater" data-t="invLater"></button>
 </div></div>
 
@@ -301,7 +302,7 @@ const T={en:{
  missed:'Missed',taken:"I've taken it",snooze:'Remind me in 10 minutes',alarmT:'Time for your medicine',
  future:'This day has not come yet.',tapHint:'Ticks appear when you tap "I\'ve taken it" on the reminder.',
  hStart:'Started',hStop:'Stopped',hNone:'Nothing yet.',
- myFamily:'My family',testPush:'Test pop-up (close the app)',pushWait:'Now close Sehati. A pop-up arrives in about 20 seconds.',pushNone:'This phone could not register for pop-ups. Turn on notifications first.',wMorning:n=>'Thank you, '+n+'! Good morning.',wNight:n=>'Well done today, '+n+'.',wStart:'Start my day',wGood:'Good night',wTaken:'doses taken',wNextMed:(m,h)=>'Next medicine: '+m+' at '+h+'.',wTomorrow:h=>'Rest well. Tomorrow\'s first dose: '+h+'.',invT:'Invite your family',invLater:'Later, add my medicine first',sendCode:'Send code',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
+ myFamily:'My family',waTo:n=>'Send to '+n+' on WhatsApp',shareOther:'Send to someone else',testPush:'Test pop-up (close the app)',pushWait:'Now close Sehati. A pop-up arrives in about 20 seconds.',pushNone:'This phone could not register for pop-ups. Turn on notifications first.',wMorning:n=>'Thank you, '+n+'! Good morning.',wNight:n=>'Well done today, '+n+'.',wStart:'Start my day',wGood:'Good night',wTaken:'doses taken',wNextMed:(m,h)=>'Next medicine: '+m+' at '+h+'.',wTomorrow:h=>'Rest well. Tomorrow\'s first dose: '+h+'.',invT:'Invite your family',invLater:'Later, add my medicine first',sendCode:'Send code',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
  shareMsg:(n,c,u)=>n+' invites you to Sehati, to help with medicine reminders.\n\n1. Open '+u+'\n   Android: use Chrome. iPhone: use Safari, tap Share › Add to Home Screen, then open Sehati from its icon.\n2. Choose "Someone in my family".\n3. Enter the code: '+c+'\n4. Tap Allow when asked about notifications.',
  famSee:'What can family see?',acc1:'Alerts only',acc2:'Alerts + last 7 days',acc3:'Alerts + full history',contacts:'Contacts',
  joinH:'Look after someone',joinS:"Enter the invite code from their Sehati app.",join:'Join',noCode:'Code not found.',joinedT:n=>'Linked to '+n+'.',
@@ -333,7 +334,7 @@ const T={en:{
  missed:'Terlewat',taken:'Sudah saya minum',snooze:'Ingatkan 10 menit lagi',alarmT:'Waktunya minum obat',
  future:'Hari ini belum tiba.',tapHint:'Centang muncul saat Anda menekan "Sudah saya minum" di pengingat.',
  hStart:'Mulai',hStop:'Dihentikan',hNone:'Belum ada.',
- myFamily:'Keluarga saya',testPush:'Coba pop-up (tutup aplikasi)',pushWait:'Sekarang tutup Sehati. Pop-up muncul sekitar 20 detik lagi.',pushNone:'Ponsel ini belum bisa menerima pop-up. Nyalakan notifikasi dulu.',wMorning:n=>'Terima kasih, '+n+'! Selamat pagi.',wNight:n=>'Hebat hari ini, '+n+'.',wStart:'Mulai hari saya',wGood:'Selamat malam',wTaken:'dosis diminum',wNextMed:(m,h)=>'Obat berikutnya: '+m+' pukul '+h+'.',wTomorrow:h=>'Selamat beristirahat. Dosis pertama besok: '+h+'.',invT:'Undang keluarga Anda',invLater:'Nanti, tambah obat dulu',sendCode:'Kirim kode',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
+ myFamily:'Keluarga saya',waTo:n=>'Kirim ke '+n+' lewat WhatsApp',shareOther:'Kirim ke orang lain',testPush:'Coba pop-up (tutup aplikasi)',pushWait:'Sekarang tutup Sehati. Pop-up muncul sekitar 20 detik lagi.',pushNone:'Ponsel ini belum bisa menerima pop-up. Nyalakan notifikasi dulu.',wMorning:n=>'Terima kasih, '+n+'! Selamat pagi.',wNight:n=>'Hebat hari ini, '+n+'.',wStart:'Mulai hari saya',wGood:'Selamat malam',wTaken:'dosis diminum',wNextMed:(m,h)=>'Obat berikutnya: '+m+' pukul '+h+'.',wTomorrow:h=>'Selamat beristirahat. Dosis pertama besok: '+h+'.',invT:'Undang keluarga Anda',invLater:'Nanti, tambah obat dulu',sendCode:'Kirim kode',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
  shareMsg:(n,c,u)=>n+' mengundang Anda ke Sehati untuk membantu pengingat obat.\n\n1. Buka '+u+'\n   Android: pakai Chrome. iPhone: pakai Safari, ketuk Bagikan › Tambah ke Layar Utama, lalu buka Sehati dari ikonnya.\n2. Pilih "Anggota keluarga saya".\n3. Masukkan kode: '+c+'\n4. Ketuk Izinkan saat ditanya soal notifikasi.',
  famSee:'Apa yang bisa dilihat keluarga?',acc1:'Peringatan saja',acc2:'Peringatan + 7 hari',acc3:'Peringatan + semua riwayat',contacts:'Kontak',
  joinH:'Menjaga seseorang',joinS:'Masukkan kode undangan dari aplikasi Sehati mereka.',join:'Gabung',noCode:'Kode tidak ditemukan.',joinedT:n=>'Terhubung dengan '+n+'.',
@@ -520,7 +521,10 @@ function renderFam(){
 $('#access').onclick=async e=>{const b=e.target.closest('.pill');if(!b)return;const v=b.dataset.acc;await q(sb.from('profiles').update({family_access:v}).eq('id',ME));P.family_access=v;renderFam();toast(t('saved'))};
 const appUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
 // after onboarding: invite family first, then the add-medicine form
-function openInv(){$('#invCode').textContent=P.invite_code||'—';$('#invList').innerHTML=contactCards();open('p-inv')}
+function openInv(){$('#invCode').textContent=P.invite_code||'—';const msg=encodeURIComponent(t('shareMsg')(P.name||'Sehati',P.invite_code,appUrl()));
+ const wa=P.relatives.map(r=>({n:r.n,w:String(r.p||'').replace(/\D/g,'').replace(/^0/,'62')})).filter(r=>r.w);
+ $('#invList').innerHTML=wa.map(r=>'<a class="btn wa" href="https://wa.me/'+r.w+'?text='+msg+'" target="_blank" rel="noopener">'+esc(t('waTo')(r.n))+'</a>').join('');
+ const sh=$('#invShare');sh.className=wa.length?'btn g':'btn';sh.textContent=t(wa.length?'shareOther':'shareCode');open('p-inv')}
 $('#invX').onclick=$('#invLater').onclick=()=>openForm(null);
 $('#invShare').onclick=()=>$('#share').onclick();
 $('#share').onclick=async()=>{const msg=t('shareMsg')(P.name||'Sehati',P.invite_code,appUrl());
@@ -574,7 +578,7 @@ $('#testPush').onclick=async()=>{pushing=false;await pushSub();const reg=await n
  const tk=(await sb.auth.getSession()).data.session.access_token;
  fetch('https://gcotcwdiysnabxtvdsze.supabase.co/functions/v1/push',{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+tk},body:'{"test":true}',keepalive:true}).catch(()=>{})};
 // shortcut: bump VER by hand with each release; tap reloads the newest version (installed apps have no reload button)
-const VER='2026-12-14.14';$('#ver').onclick=()=>location.reload();
+const VER='2026-12-14.15';$('#ver').onclick=()=>location.reload();
 $('#testAlarm').onclick=()=>{const g=groups(today())[0];ring({key:null,day:today(),k:g?g.k:'b',time:tstr(nowMin()),list:g?g.list:[]})};
 $('#meAv').onclick=()=>$('#photoIn').click();
 $('#photoIn').onchange=()=>{const f=$('#photoIn').files[0];if(!f)return;const im=new Image();im.onload=async()=>{const c=document.createElement('canvas'),z=256,k=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,z,z);URL.revokeObjectURL(im.src);const photo=c.toDataURL('image/jpeg',.8);await q(sb.from('profiles').update({photo}).eq('id',ME));P.photo=photo;renderMe()};im.src=URL.createObjectURL(f);$('#photoIn').value=''};

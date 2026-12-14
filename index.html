@@ -554,15 +554,23 @@ $('#mealSave').onclick=async()=>{const m={};let bad=false;
 $('#tones').onclick=async e=>{const p=e.target.closest('[data-play]');if(p){preview(p.dataset.play,p);return}
  const k=e.target.closest('[data-tone]');if(!k)return;P.tone=k.dataset.tone;renderMe();await q(sb.from('profiles').update({tone:P.tone}).eq('id',ME))};
 $('#vib').onchange=async()=>{P.vibrate=$('#vib').checked;await q(sb.from('profiles').update({vibrate:P.vibrate}).eq('id',ME))};
-function renderNotif(){$('#notifState').previousElementSibling.dataset.off=window.Notification&&Notification.permission==='granted'?'1':'';showTips(lang);const ua=navigator.userAgent,br=(ua.match(/(EdgA|SamsungBrowser|OPR|Firefox|CriOS|Chrome|Version(?=.*Safari))\/([\d]+)/)||[,'?',''])
+function renderNotif(){if(window.Notification&&Notification.permission==='granted')pushSub();$('#notifState').previousElementSibling.dataset.off=window.Notification&&Notification.permission==='granted'?'1':'';showTips(lang);const ua=navigator.userAgent,br=(ua.match(/(EdgA|SamsungBrowser|OPR|Firefox|CriOS|Chrome|Version(?=.*Safari))\/([\d]+)/)||[,'?',''])
   .slice(1).join(' ').replace('EdgA','Edge').replace('CriOS','Chrome iOS').replace('Version','Safari');
  $('#ver').textContent=t('verL')(VER)+' · '+br+' · '+(matchMedia('(display-mode: standalone)').matches?'app':'tab')+' · '+(window.Notification?Notification.permission:'none');const s=!('Notification' in window)?'nNone':{granted:'nGranted',denied:'nDenied'}[Notification.permission]||'nDefault';$('#notifState').textContent=t(s);$('#notifBtn').hidden=s!=='nDefault'}
 // the phone may never answer (quiet prompt): stop waiting after 5 s and explain
 $('#notifBtn').onclick=async()=>{const r=await Promise.race([Notification.requestPermission().catch(()=>'denied'),new Promise(ok=>setTimeout(()=>ok('wait'),5000))]);
  renderNotif();if(r==='wait')$('#notifState').textContent=t('nWait')};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P)renderNotif()});
+// pop-ups while Sehati is closed: register this phone with the push sender (supabase/functions/push)
+const VAPID='BAF10OvF9c2CQt2_bGktr3zlcP8JvAdgmcvc45IWX0MtB76ef9A4l9N_QpYxcS2m0ftYpQ7DycQhpMqUmP5bn_M';
+let pushing=false;
+async function pushSub(){if(pushing||!ME||!('PushManager' in window)||!window.Notification||Notification.permission!=='granted')return;pushing=true;
+ try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();
+  if(!sub){const k=atob(VAPID.replace(/-/g,'+').replace(/_/g,'/'));sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(k,c=>c.charCodeAt(0))})}
+  const r=await sb.from('push_subs').upsert({endpoint:sub.endpoint,user_id:ME,sub:sub.toJSON()},{onConflict:'endpoint'});if(r.error)console.warn('push sub',r.error.message)}
+ catch(e){console.warn('push',e)}}
 // shortcut: bump VER by hand with each release; tap reloads the newest version (installed apps have no reload button)
-const VER='2026-12-14.12';$('#ver').onclick=()=>location.reload();
+const VER='2026-12-14.13';$('#ver').onclick=()=>location.reload();
 $('#testAlarm').onclick=()=>{const g=groups(today())[0];ring({key:null,day:today(),k:g?g.k:'b',time:tstr(nowMin()),list:g?g.list:[]})};
 $('#meAv').onclick=()=>$('#photoIn').click();
 $('#photoIn').onchange=()=>{const f=$('#photoIn').files[0];if(!f)return;const im=new Image();im.onload=async()=>{const c=document.createElement('canvas'),z=256,k=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,z,z);URL.revokeObjectURL(im.src);const photo=c.toDataURL('image/jpeg',.8);await q(sb.from('profiles').update({photo}).eq('id',ME));P.photo=photo;renderMe()};im.src=URL.createObjectURL(f);$('#photoIn').value=''};
@@ -660,7 +668,8 @@ async function boot(){
  $('#boot').remove();applyWords();
  const h=location.hash.slice(1);history.replaceState(null,'',location.pathname);
  show(h==='family'||(P.role==='fam'&&!MEDS.length)?'fam':'cal');if(h==='add')P.role==='me'?openInv():openForm(null);
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').then(pushSub).catch(()=>{});
+ const tz=Intl.DateTimeFormat().resolvedOptions().timeZone;if(tz&&P.tz!==tz)sb.from('profiles').update({tz}).eq('id',ME).then(()=>P.tz=tz);
  checkAlarms();setInterval(checkAlarms,15000);
  // refresh family data every 2 minutes and when the app comes back to the front
  setInterval(async()=>{if(FOLLOW.length){await loadFollow();if(tab==='fam')renderFam()}},120000);

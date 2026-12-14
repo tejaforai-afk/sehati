@@ -6,6 +6,14 @@ self.addEventListener('fetch', e => {
   const u = new URL(e.request.url);
   if (e.request.method === 'GET' && u.origin === location.origin) e.respondWith(fetch(u.href, { cache: 'no-cache' }));
 });
+// Pop-up from the push sender (supabase/functions/push); works while Sehati is closed.
+self.addEventListener('push', e => {
+  let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  e.waitUntil(self.registration.showNotification(d.title || 'Sehati', {
+    body: d.body || '', tag: d.tag, renotify: !!d.tag, requireInteraction: true,
+    icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [600, 250, 600, 250, 600]
+  }));
+});
 self.addEventListener('notificationclick', e => {
   e.notification.close();
   e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {

@@ -268,7 +268,7 @@ const T={en:{
  missed:'Missed',taken:"I've taken it",snooze:'Remind me in 10 minutes',alarmT:'Time for your medicine',
  future:'This day has not come yet.',tapHint:'Tap a medicine to tick it when you have taken it.',
  hStart:'Started',hStop:'Stopped',hNone:'Nothing yet.',
- myFamily:'My family',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
+ myFamily:'My family',sendCode:'Send code',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
  shareMsg:(n,c,u)=>n+' invites you to Sehati, to help with medicine reminders.\nOpen '+u+' , choose "Someone in my family", and enter the code: '+c,
  famSee:'What can family see?',acc1:'Alerts only',acc2:'Alerts + last 7 days',acc3:'Alerts + full history',contacts:'Contacts',
  joinH:'Look after someone',joinS:"Enter the invite code from their Sehati app.",join:'Join',noCode:'Code not found.',joinedT:n=>'Linked to '+n+'.',
@@ -300,7 +300,7 @@ const T={en:{
  missed:'Terlewat',taken:'Sudah saya minum',snooze:'Ingatkan 10 menit lagi',alarmT:'Waktunya minum obat',
  future:'Hari ini belum tiba.',tapHint:'Ketuk obat untuk mencentang setelah diminum.',
  hStart:'Mulai',hStop:'Dihentikan',hNone:'Belum ada.',
- myFamily:'Keluarga saya',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
+ myFamily:'Keluarga saya',sendCode:'Kirim kode',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
  shareMsg:(n,c,u)=>n+' mengundang Anda ke Sehati untuk membantu pengingat obat.\nBuka '+u+' , pilih "Anggota keluarga saya", lalu masukkan kode: '+c,
  famSee:'Apa yang bisa dilihat keluarga?',acc1:'Peringatan saja',acc2:'Peringatan + 7 hari',acc3:'Peringatan + semua riwayat',contacts:'Kontak',
  joinH:'Menjaga seseorang',joinS:'Masukkan kode undangan dari aplikasi Sehati mereka.',join:'Gabung',noCode:'Kode tidak ditemukan.',joinedT:n=>'Terhubung dengan '+n+'.',
@@ -488,7 +488,7 @@ function renderFam(){
  const rel={r_wife:['Wife','Istri'],r_husband:['Husband','Suami'],r_son:['Son','Anak laki-laki'],r_daughter:['Daughter','Anak perempuan']};
  $('#contactsH').hidden=!P.relatives.length;
  $('#contacts').innerHTML=P.relatives.map(r=>{const wa=String(r.p||'').replace(/\D/g,'').replace(/^0/,'62');const rr=rel[r.r]?rel[r.r][lang==='id'?1:0]:'';
-  return '<div class="card"><span class="ic">'+esc((r.n||'?')[0].toUpperCase())+'</span><span class="grow"><b>'+esc(r.n)+'</b>'+(rr?' <span class="s">· '+esc(rr)+'</span>':'')+'<br><span class="s">'+esc(r.p)+'</span></span>'+(wa?'<a class="tag ok" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div>'}).join('')}
+  return '<div class="card"><span class="ic">'+esc((r.n||'?')[0].toUpperCase())+'</span><span class="grow"><b>'+esc(r.n)+'</b>'+(rr?' <span class="s">· '+esc(rr)+'</span>':'')+'<br><span class="s">'+esc(r.p)+'</span></span>'+(wa?'<a class="tag ok" href="https://wa.me/'+wa+'?text='+encodeURIComponent(t('shareMsg')(P.name||'Sehati',P.invite_code,appUrl()))+'" target="_blank" rel="noopener">'+t('sendCode')+'</a>':'')+'</div>'}).join('')}
 $('#access').onclick=async e=>{const b=e.target.closest('.pill');if(!b)return;const v=b.dataset.acc;await q(sb.from('profiles').update({family_access:v}).eq('id',ME));P.family_access=v;renderFam();toast(t('saved'))};
 const appUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
 $('#share').onclick=async()=>{const msg=t('shareMsg')(P.name||'Sehati',P.invite_code,appUrl());

@@ -13,8 +13,34 @@ const must = async <T>(p: PromiseLike<{ data: T | null; error: unknown }>) => {
   const r = await p; if (r.error) throw r.error; return (r.data ?? []) as T;
 };
 
-Deno.serve(async () => {
+// test pop-up for the signed-in caller only, sent after 20 s so they can close the app first
+async function testPush(req: Request) {
+  const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
+  const { data } = await sb.auth.getUser(jwt);
+  if (!data?.user) return new Response('sign in first', { status: 401 });
+  const uid = data.user.id;
+  // keep running after the response, so closing the app does not cancel it
+  (globalThis as any).EdgeRuntime?.waitUntil(sendTest(uid)) ?? await sendTest(uid);
+  return new Response('queued');
+}
+async function sendTest(uid: string) {
+  await new Promise(ok => setTimeout(ok, 20000));
+  const subs = await must<any[]>(sb.from('push_subs').select('endpoint,sub').eq('user_id', uid));
+  const p = await must<any>(sb.from('profiles').select('lang').eq('id', uid).maybeSingle());
+  const id = p?.lang === 'id';
+  let ok = 0;
+  for (const s of subs) {
+    try {
+      await webpush.sendNotification(s.sub, JSON.stringify({ title: id ? 'Sehati · Pop-up berfungsi ✓' : 'Sehati · Pop-ups work ✓', body: id ? 'Pengingat obat akan muncul seperti ini.' : 'Medicine reminders will appear like this.', tag: 'test' }), { TTL: 600, urgency: 'high' });
+      ok++;
+    } catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await sb.from('push_subs').delete().eq('endpoint', s.endpoint); }
+  }
+  console.log('test push sent', ok);
+}
+
+Deno.serve(async (req) => {
   try {
+    if ((await req.json().catch(() => ({})))?.test) return await testPush(req);
     const subs = await must<any[]>(sb.from('push_subs').select('endpoint,user_id,sub'));
     if (!subs.length) return new Response('no subscribers');
     const withSub = [...new Set(subs.map(s => s.user_id))];

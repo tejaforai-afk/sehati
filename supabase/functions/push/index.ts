@@ -14,16 +14,19 @@ const must = async <T>(p: PromiseLike<{ data: T | null; error: unknown }>) => {
 };
 
 // test pop-up for the signed-in caller only, sent after 20 s so they can close the app first
+// the app calls the test from the browser, which needs CORS headers (and an OPTIONS answer)
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': 'authorization, content-type, apikey, x-client-info', 'Access-Control-Allow-Methods': 'POST, OPTIONS' };
+
 async function testPush(req: Request, body: any) {
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
   const { data } = await sb.auth.getUser(jwt);
-  if (!data?.user) return new Response('sign in first', { status: 401 });
+  if (!data?.user) return new Response('sign in first', { status: 401, headers: CORS });
   const uid = data.user.id;
   // now: send at once and report each phone's result; otherwise send in 20 s (so the app can be closed first)
-  if (body.now) return Response.json(await sendTest(uid, 0));
+  if (body.now) return Response.json(await sendTest(uid, 0), { headers: CORS });
   const job = sendTest(uid, 20000), rt = (globalThis as any).EdgeRuntime;
   if (rt?.waitUntil) rt.waitUntil(job); else await job;
-  return new Response('queued');
+  return new Response('queued', { headers: CORS });
 }
 async function sendTest(uid: string, delay: number) {
   if (delay) await new Promise(ok => setTimeout(ok, delay));
@@ -46,6 +49,7 @@ async function sendTest(uid: string, delay: number) {
 }
 
 Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: CORS });
   try {
     const body = await req.json().catch(() => ({}));
     if (body?.test) return await testPush(req, body);

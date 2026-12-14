@@ -30,6 +30,7 @@ button.card{width:100%;text-align:left}
 .btn.wa{display:flex;align-items:center;justify-content:center;gap:8px;background:#25d366;color:#fff;text-decoration:none;font-size:17px;min-height:56px}
 #invList .tag,#contacts .tag{padding:10px 14px;font-size:15px;text-decoration:none}
 .tip{background:#fff7ed;border:2px solid #f97316;border-radius:12px;padding:12px;font-weight:600;color:#7c2d12}.tip p{margin:0 0 10px}.tip .btn{display:block;text-align:center;text-decoration:none}
+[hidden]{display:none!important}
 .btn.g{background:#fff;color:var(--tl);border:2px solid var(--tl)}.btn.r{background:#b91c1c}.btn.okb{background:var(--ok)}
 .btn:disabled{opacity:.4;cursor:not-allowed}
 .lnk{border:0;background:none;color:var(--tl);font-weight:700;padding:6px 0;text-decoration:underline}
@@ -311,7 +312,7 @@ const T={en:{
  language:'Language',mealTimes:'My meal times',from:'from',to:'to',saveMeals:'Save meal times',mealBad:'End must be at least 30 min after start.',
  alarmSound:'Alarm sound',tones:{chime:'Gentle chime',gamelan:'Gamelan',birds:'Morning birds',bell:'Classic alarm bell'},vibrate:'Vibrate too',
  notifH:'Notifications',notifOn:'Turn on notifications',nGranted:'Notifications are on.',nDenied:'Notifications are blocked. Open phone Settings › Apps › Chrome (or Sehati) › Notifications and turn them on.',nWait:'No question appeared? Look for a bell or an "Allow" bar on screen, or turn notifications on in phone Settings › Apps › Chrome › Notifications.',verL:v=>'Version '+v+' · tap to update',nDefault:'Notifications are off.',nNone:'This browser has no notifications.',
- testAlarm:'Test the alarm',openNote:'Reminders ring while Sehati is open on this phone. Keep it open, or add it to the home screen.',
+ testAlarm:'Test the alarm',openNote:'Pop-ups remind you even when Sehati is closed. Tap one to open the alarm. Battery saver can delay them.',
  docClinic:'Doctor & clinic',actChk:'Activities & check-ups',years:a=>a+' years',
  wipe:'Delete all my data',wipeQ:'Delete your profile, medicines and history from Sehati? This cannot be undone.',
  tapSound:'Tap anywhere once so alarms can make sound.',offline:'No connection. Changes are not saved.',
@@ -343,7 +344,7 @@ const T={en:{
  language:'Bahasa',mealTimes:'Jam makan saya',from:'dari',to:'sampai',saveMeals:'Simpan jam makan',mealBad:'Jam selesai minimal 30 menit setelah mulai.',
  alarmSound:'Suara alarm',tones:{chime:'Lonceng lembut',gamelan:'Gamelan',birds:'Kicau burung pagi',bell:'Bel alarm klasik'},vibrate:'Getar juga',
  notifH:'Notifikasi',notifOn:'Nyalakan notifikasi',nGranted:'Notifikasi menyala.',nDenied:'Notifikasi diblokir. Buka Pengaturan ponsel › Aplikasi › Chrome (atau Sehati) › Notifikasi, lalu aktifkan.',nWait:'Tidak muncul pertanyaan? Cari ikon lonceng atau bilah "Izinkan" di layar, atau aktifkan di Pengaturan ponsel › Aplikasi › Chrome › Notifikasi.',verL:v=>'Versi '+v+' · ketuk untuk memperbarui',nDefault:'Notifikasi mati.',nNone:'Browser ini tidak punya notifikasi.',
- testAlarm:'Coba alarm',openNote:'Pengingat berbunyi selama Sehati terbuka di ponsel ini. Biarkan terbuka, atau tambahkan ke layar utama.',
+ testAlarm:'Coba alarm',openNote:'Pop-up mengingatkan Anda walau Sehati tertutup. Ketuk untuk membuka alarm. Mode hemat baterai bisa menundanya.',
  docClinic:'Dokter & klinik',actChk:'Aktivitas & kontrol',years:a=>a+' tahun',
  wipe:'Hapus semua data saya',wipeQ:'Hapus profil, obat dan riwayat Anda dari Sehati? Tidak bisa dibatalkan.',
  tapSound:'Ketuk layar sekali agar alarm bisa berbunyi.',offline:'Tidak ada koneksi. Perubahan tidak tersimpan.',
@@ -582,7 +583,7 @@ $('#testPush').onclick=async()=>{pushing=false;await pushSub();const reg=await n
   st.textContent=mine&&mine.status>=200&&mine.status<300?t('pushOk'):t('pushFail')+' '+(mine?mine.host+' '+mine.status+' '+(mine.body||''):'no phone')}
  catch(e){st.textContent=t('pushFail')+' '+(e.message||e)}};
 // shortcut: bump VER by hand with each release; tap reloads the newest version (installed apps have no reload button)
-const VER='2026-12-14.16';$('#ver').onclick=()=>location.reload();
+const VER='2026-12-14.17';$('#ver').onclick=()=>location.reload();
 $('#testAlarm').onclick=()=>{const g=groups(today())[0];ring({key:null,day:today(),k:g?g.k:'b',time:tstr(nowMin()),list:g?g.list:[]})};
 $('#meAv').onclick=()=>$('#photoIn').click();
 $('#photoIn').onchange=()=>{const f=$('#photoIn').files[0];if(!f)return;const im=new Image();im.onload=async()=>{const c=document.createElement('canvas'),z=256,k=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,z,z);URL.revokeObjectURL(im.src);const photo=c.toDataURL('image/jpeg',.8);await q(sb.from('profiles').update({photo}).eq('id',ME));P.photo=photo;renderMe()};im.src=URL.createObjectURL(f);$('#photoIn').value=''};

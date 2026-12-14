@@ -61,16 +61,21 @@ export function due({ profiles, meds, doses, links, sent, at = new Date() }) {
         if (now >= t + i && now < t + i + W.r && !sent.has(p.id + '|' + key))
           out.push({ to: p.id, owner: p.id, key, tag: 'r|' + day + '|' + g, title: T.title + ' · ' + T[k] + ' ' + time, body: list.map(it => medName(it.m)).join(', ') });
       }
+      // family: first alert when late, then every 10 min while still not taken, until the 2-hour alarm window ends
       const late = t + (p.notify_after ?? 30);
-      if (now >= late && now < late + W.miss)
+      for (let j = 0; late + j * 10 < t + 120; j++) {
+        const at = late + j * 10;
+        if (now < at || now >= at + (j ? W.r : W.miss)) continue;
         for (const it of list) {
-          const key = day + '|' + k + '|' + it.m.id + '|miss';
+          const key = day + '|' + k + '|' + it.m.id + '|miss' + (j ? j * 10 : '');
           if (sent.has(p.id + '|' + key)) continue;
           for (const l of rels) {
             const R = tx((P.get(l.relative_id) || {}).lang);
-            out.push({ to: l.relative_id, owner: p.id, key, tag: 'm|' + p.id + '|' + day + '|' + k, title: p.name + ' · ' + R.missed, body: medName(it.m) + ' · ' + R[k] + ' ' + time });
+            // own tag per alert, so they stack in the notification list instead of replacing each other
+            out.push({ to: l.relative_id, owner: p.id, key, tag: 'm|' + key, title: (j ? '⚠️ ' : '') + p.name + ' · ' + R.missed, body: medName(it.m) + ' · ' + R[k] + ' ' + time + (j ? ' · +' + (now - t) + ' min' : '') });
           }
         }
+      }
     }
   }
   return out;

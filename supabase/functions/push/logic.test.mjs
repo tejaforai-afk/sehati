@@ -23,7 +23,12 @@ assert.strictEqual(reps.length, 8, '8 pop-ups when never taken');
 assert.strictEqual(run('07:35', [{ medicine_id: 'm1', day: '2026-12-14', meal: 'b' }]).length, 0, 'taken: no repeat');
 m = run('07:50').filter(x=>x.to==='r'); assert.strictEqual(m.length, 1); assert.strictEqual(m[0].to, 'r'); assert.strictEqual(m[0].owner, 'p');
 assert.strictEqual(m[0].title, 'Budi · missed a dose'); assert.strictEqual(m[0].body, 'Metformin 500 mg · Breakfast 07:20');
-assert.strictEqual(run('08:20').filter(x=>x.to==='r').length, 0, 'miss window over');
+assert.deepStrictEqual(run('08:20',[],new Set(['p|2026-12-14|b|m1|miss'])).filter(x=>x.to==='r').map(x=>x.key), ['2026-12-14|b|m1|miss30'], 'repeat at +30');
+m=run('08:00',[],new Set(['p|2026-12-14|b|m1|miss'])).filter(x=>x.to==='r'); assert.strictEqual(m.length,1); assert.strictEqual(m[0].key,'2026-12-14|b|m1|miss10'); assert.ok(m[0].title.startsWith('⚠️'));
+assert.notStrictEqual(m[0].tag, 'm|2026-12-14|b|m1|miss', 'stacks');
+const fam=[];for(let n=440;n<600;n++){const h=String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');run(h,[],new Set(fam)).filter(x=>x.to==='r').forEach(x=>fam.push('p|'+x.key))}
+assert.strictEqual(fam.length, 9, 'family: 07:50 then every 10 min until 09:20');
+assert.strictEqual(run('08:00',[{ medicine_id: 'm1', day: '2026-12-14', meal: 'b' }],new Set(['p|2026-12-14|b|m1|miss'])).filter(x=>x.key.includes('miss')).length,0,'taken stops family repeats');
 const tk=[{ medicine_id: 'm1', day: '2026-12-14', meal: 'b', at: '2026-12-14T01:05:00Z' }];
 m=run('08:06', tk, new Set(['p|2026-12-14|b|m1|miss'])); assert.strictEqual(m.length,1); assert.strictEqual(m[0].to,'r'); assert.strictEqual(m[0].title,'✓ Budi took it · 08:05');
 assert.strictEqual(run('08:07', tk, new Set(['p|2026-12-14|b|m1|miss','p|2026-12-14|b|m1|took'])).length, 0, 'taken note once');

@@ -276,7 +276,7 @@ const T={en:{
  saved:'Saved.',addedToast:'Added. Reminders start from the next meal.',chgToast:'Changes saved.',stopToast:'Stopped. Saved in History.',
  tablet:q=>q+' tablet'+(q==='1'||q==='½'?'':'s'),every:'every day',
  missed:'Missed',taken:"I've taken it",snooze:'Remind me in 10 minutes',alarmT:'Time for your medicine',
- future:'This day has not come yet.',tapHint:'Tap a medicine to tick it when you have taken it.',
+ future:'This day has not come yet.',tapHint:'Ticks appear when you tap "I\'ve taken it" on the reminder.',
  hStart:'Started',hStop:'Stopped',hNone:'Nothing yet.',
  myFamily:'My family',invT:'Invite your family',invLater:'Later, add my medicine first',sendCode:'Send code',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
  shareMsg:(n,c,u)=>n+' invites you to Sehati, to help with medicine reminders.\nOpen '+u+' , choose "Someone in my family", and enter the code: '+c,
@@ -308,7 +308,7 @@ const T={en:{
  saved:'Tersimpan.',addedToast:'Ditambahkan. Pengingat mulai di waktu makan berikutnya.',chgToast:'Perubahan disimpan.',stopToast:'Dihentikan. Tersimpan di Riwayat.',
  tablet:q=>q+' tablet',every:'setiap hari',
  missed:'Terlewat',taken:'Sudah saya minum',snooze:'Ingatkan 10 menit lagi',alarmT:'Waktunya minum obat',
- future:'Hari ini belum tiba.',tapHint:'Ketuk obat untuk mencentang setelah diminum.',
+ future:'Hari ini belum tiba.',tapHint:'Centang muncul saat Anda menekan "Sudah saya minum" di pengingat.',
  hStart:'Mulai',hStop:'Dihentikan',hNone:'Belum ada.',
  myFamily:'Keluarga saya',invT:'Undang keluarga Anda',invLater:'Nanti, tambah obat dulu',sendCode:'Kirim kode',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
  shareMsg:(n,c,u)=>n+' mengundang Anda ke Sehati untuk membantu pengingat obat.\nBuka '+u+' , pilih "Anggota keluarga saya", lalu masukkan kode: '+c,
@@ -408,18 +408,12 @@ function renderCal(){
  if(!MEDS.some(m=>!m.stopped_at))$('#doses').innerHTML='<div class="empty">'+esc(t('noMeds'))+'</div><button class="btn" data-go="add">'+esc(t('addFirst'))+'</button>';
  else if(!list.length)$('#doses').innerHTML='<div class="empty">'+esc(t('noMeal')(t(mealTab)))+'</div>';
  else $('#doses').innerHTML=list.map((it,i)=>{const d=doseOf(DOSES,it,sel),miss=isMissed(it,sel,DOSES,P.notify_after);
-  return '<button class="dose'+(d?' done':'')+(miss?' miss':'')+'" data-i="'+i+'"><span class="box">'+(d?'✓':'')+'</span><span class="grow"><span class="nm">'+esc(medName(it.m))+'</span><br><span class="ins">'+esc(t('tablet')(it.m.qty)+' · '+(it.m.timing==='after'?t('after'):t('before')).toLowerCase())+'</span></span><span class="tm">'+(d?esc(new Date(d.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})):it.time)+(miss?'<small>'+esc(t('missed'))+'</small>':'')+'</span></button>'}).join('');
- $('#calNote').textContent=list.length?t('tapHint'):'';
- $$('#doses .dose').forEach(b=>b.onclick=()=>toggleDose(list[+b.dataset.i]))}
+  return '<div class="dose'+(d?' done':'')+(miss?' miss':'')+'"><span class="box">'+(d?'✓':'')+'</span><span class="grow"><span class="nm">'+esc(medName(it.m))+'</span><br><span class="ins">'+esc(t('tablet')(it.m.qty)+' · '+(it.m.timing==='after'?t('after'):t('before')).toLowerCase())+'</span></span><span class="tm">'+(d?esc(new Date(d.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})):it.time)+(miss?'<small>'+esc(t('missed'))+'</small>':'')+'</span></div>'}).join('');
+ $('#calNote').textContent=list.length?t('tapHint'):'';}
 $('#cal').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;sel=b.dataset.day;mealTab=defaultMeal(sel);renderCal()};
 $('#calPrev').onclick=()=>{calStart=addDays(calStart,-14);renderCal()};
 $('#calNext').onclick=()=>{calStart=addDays(calStart,14);renderCal()};
 $('#mtabs').onclick=e=>{const b=e.target.closest('[data-meal]');if(b){mealTab=b.dataset.meal;renderCal()}};
-async function toggleDose(it){if(sel>today()){toast(t('future'));return}
- const d=doseOf(DOSES,it,sel);
- if(d){await q(sb.from('doses').delete().eq('id',d.id));DOSES=DOSES.filter(x=>x!==d)}
- else{const r=await q(sb.from('doses').upsert({medicine_id:it.m.id,day:sel,meal:it.k,status:'taken'},{onConflict:'medicine_id,day,meal'}).select().single());DOSES.push(r)}
- renderCal()}
 async function markTaken(list,day){if(!list.length)return;
  const rows=await q(sb.from('doses').upsert(list.map(it=>({medicine_id:it.m.id,day,meal:it.k,status:'taken'})),{onConflict:'medicine_id,day,meal'}).select());
  DOSES=DOSES.filter(x=>!rows.some(r=>r.id===x.id)).concat(rows);render()}

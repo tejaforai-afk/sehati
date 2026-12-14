@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <title>Sehati</title>
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&text=Sehati&display=swap"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 body{margin:0;font-family:var(--font-sans,system-ui,sans-serif);background:var(--background,#fff);color:var(--foreground,#171717)}
 .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
@@ -253,6 +253,7 @@ html,body{height:100%;background:#f8fbfa}
 .err{color:#c2410c;font-weight:700}
 .perm[hidden]{display:none}
 #code::placeholder{color:#b9cbc7}
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 8px}.brand img{width:44px;height:44px}.brand b{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:700;font-size:30px;letter-spacing:-.8px;color:#134e4a}
 </style>
 </head>
 <body>
@@ -418,6 +419,7 @@ html,body{height:100%;background:#f8fbfa}
  <div class="form">
   <!-- 0 language -->
   <section class="step on" data-step="0">
+   <div class="brand"><img src="icon.svg" alt=""><b>Sehati</b></div>
    <p class="t">Choose your language<br><span lang="id" style="font-weight:600;color:#4b635f">Pilih bahasa Anda</span></p>
    <button class="choice" aria-pressed="true" data-lang="en"><svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="ukT"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg><span lang="en"><b>English</b><small>Use the app in English</small></span></button>
    <button class="choice" aria-pressed="false" data-lang="id"><svg class="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="1" fill="#E70011"/><rect y="1" width="3" height="1" fill="#fff"/></svg><span lang="id"><b>Bahasa Indonesia</b><small>Gunakan aplikasi dalam Bahasa Indonesia</small></span></button>

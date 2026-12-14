@@ -596,6 +596,8 @@ async function boot(){
  setInterval(async()=>{if(FOLLOW.length){await loadFollow();if(tab==='fam')renderFam()}},120000);
  document.addEventListener('visibilitychange',async()=>{if(!document.hidden){await Promise.all([loadMine(),loadFollow()]);render();checkAlarms()}});
  // live: a followed person's dose shows within seconds (needs doses in the supabase_realtime publication)
+ // the live socket must carry the login, or the family rules hide every change
+ try{await sb.realtime.setAuth((await sb.auth.getSession()).data.session.access_token)}catch(e){}
  let liveT;sb.channel('doses-live').on('postgres_changes',{event:'*',schema:'public',table:'doses'},p=>{if((p.new||{}).user_id===ME)return;
   clearTimeout(liveT);liveT=setTimeout(async()=>{if(!FOLLOW.length)return;await loadFollow();if(tab==='fam')renderFam()},1000)}).subscribe();
  // midnight: move "today"

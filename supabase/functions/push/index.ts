@@ -14,33 +14,41 @@ const must = async <T>(p: PromiseLike<{ data: T | null; error: unknown }>) => {
 };
 
 // test pop-up for the signed-in caller only, sent after 20 s so they can close the app first
-async function testPush(req: Request) {
+async function testPush(req: Request, body: any) {
   const jwt = (req.headers.get('Authorization') || '').replace(/^Bearer /, '');
   const { data } = await sb.auth.getUser(jwt);
   if (!data?.user) return new Response('sign in first', { status: 401 });
   const uid = data.user.id;
-  // keep running after the response, so closing the app does not cancel it
-  (globalThis as any).EdgeRuntime?.waitUntil(sendTest(uid)) ?? await sendTest(uid);
+  // now: send at once and report each phone's result; otherwise send in 20 s (so the app can be closed first)
+  if (body.now) return Response.json(await sendTest(uid, 0));
+  const job = sendTest(uid, 20000), rt = (globalThis as any).EdgeRuntime;
+  if (rt?.waitUntil) rt.waitUntil(job); else await job;
   return new Response('queued');
 }
-async function sendTest(uid: string) {
-  await new Promise(ok => setTimeout(ok, 20000));
+async function sendTest(uid: string, delay: number) {
+  if (delay) await new Promise(ok => setTimeout(ok, delay));
   const subs = await must<any[]>(sb.from('push_subs').select('endpoint,sub').eq('user_id', uid));
   const p = await must<any>(sb.from('profiles').select('lang').eq('id', uid).maybeSingle());
   const id = p?.lang === 'id';
-  let ok = 0;
+  const out: { host: string; status: number; body?: string }[] = [];
   for (const s of subs) {
+    const host = new URL(s.endpoint).host;
     try {
-      await webpush.sendNotification(s.sub, JSON.stringify({ title: id ? 'Sehati · Pop-up berfungsi ✓' : 'Sehati · Pop-ups work ✓', body: id ? 'Pengingat obat akan muncul seperti ini.' : 'Medicine reminders will appear like this.', tag: 'test' }), { TTL: 600, urgency: 'high' });
-      ok++;
-    } catch (e: any) { if (e?.statusCode === 404 || e?.statusCode === 410) await sb.from('push_subs').delete().eq('endpoint', s.endpoint); }
+      const r = await webpush.sendNotification(s.sub, JSON.stringify({ title: id ? 'Sehati · Pop-up berfungsi ✓' : 'Sehati · Pop-ups work ✓', body: id ? 'Pengingat obat akan muncul seperti ini.' : 'Medicine reminders will appear like this.', tag: 'test' }), { TTL: 600, urgency: 'high' });
+      out.push({ host, status: r.statusCode });
+    } catch (e: any) {
+      out.push({ host, status: e?.statusCode ?? 0, body: String(e?.body ?? e?.message ?? e).slice(0, 200) });
+      if (e?.statusCode === 404 || e?.statusCode === 410) await sb.from('push_subs').delete().eq('endpoint', s.endpoint);
+    }
   }
-  console.log('test push sent', ok);
+  console.log('test push', JSON.stringify(out));
+  return out;
 }
 
 Deno.serve(async (req) => {
   try {
-    if ((await req.json().catch(() => ({})))?.test) return await testPush(req);
+    const body = await req.json().catch(() => ({}));
+    if (body?.test) return await testPush(req, body);
     const subs = await must<any[]>(sb.from('push_subs').select('endpoint,user_id,sub'));
     if (!subs.length) return new Response('no subscribers');
     const withSub = [...new Set(subs.map(s => s.user_id))];

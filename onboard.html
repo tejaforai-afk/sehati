@@ -544,6 +544,7 @@ html,body{height:100%;background:#f8fbfa}
    <p class="s" data-i18n="permS">Your phone asks once. Then alarms ring by themselves, even when the app is closed.</p>
    <button type="button" class="permAll" id="permAll" data-i18n="permAll">Allow all (recommended)</button>
    <div class="perm" data-perm="pNotif"><span class="grow"><b data-i18n="pNotif"></b><small data-i18n="pNotifS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
+   <p class="s" id="permMsg" aria-live="polite"></p>
    <div class="perm" data-perm="pAlarm" hidden><span class="grow"><b data-i18n="pAlarm"></b><small data-i18n="pAlarmS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
    <div class="perm" data-perm="pLock" hidden><span class="grow"><b data-i18n="pLock"></b><small data-i18n="pLockS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
    <div class="perm" data-perm="pBatt" hidden><span class="grow"><b data-i18n="pBatt"></b><small data-i18n="pBattS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
@@ -600,7 +601,7 @@ function ageOf(v){if(!v)return null;const b=new Date(v),n=new Date();if(isNaN(b)
 function updAge(){const a=ageOf($('#bd').value);$('#age').textContent=a==null?t('ageBad'):t('age')(a);$('#n1').disabled=a==null||!$('#nm').value.trim()}
 $('#bd').addEventListener('input',updAge);$('#nm').addEventListener('input',updAge);
 function show(i){step=i===15?15:Math.max(0,Math.min(N-1,i));$$('.step').forEach(s=>s.classList.toggle('on',+s.dataset.step===step));$('#stage').className='stage st-'+step;const prog=step===15?2:step;$$('#dots i').forEach((d,k)=>d.classList.toggle('on',k<prog));
- if(step===14){const first=$('#nm').value.trim().split(' ')[0]||t('there');$('#doneT').textContent=t('doneT')(first);$('#doneS').textContent=t('doneS')(rels.length,delay,rt=='life'?t('life').toLowerCase():t('temp').toLowerCase())+" "+mealSummary()+" "+actSummary()+chkSummary()+" "+t("ringSum")(t({chime:"tChime",gamelan:"tGamelan",birds:"tBirds",bell:"tBell"}[toneSel]))+(permOn.size<4?" "+t("permWarn"):"");confetti()}
+ if(step===14){const first=$('#nm').value.trim().split(' ')[0]||t('there');$('#doneT').textContent=t('doneT')(first);$('#doneS').textContent=t('doneS')(rels.length,delay,rt=='life'?t('life').toLowerCase():t('temp').toLowerCase())+" "+mealSummary()+" "+actSummary()+chkSummary()+" "+t("ringSum")(t({chime:"tChime",gamelan:"tGamelan",birds:"tBirds",bell:"tBell"}[toneSel]))+(permOn.size<1?" "+t("permWarn"):"");confetti()}
  const f=document.querySelector('.step.on input');if(f&&step)f.focus({preventScroll:true})}
 $$('[data-next]').forEach(b=>b.onclick=()=>show(step+1));$$('[data-back]').forEach(b=>b.onclick=()=>show(step-1));document.addEventListener('obrestart',()=>show(0));
 $$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
@@ -703,8 +704,8 @@ $('#codeJoin').onclick=()=>{const ok=/^[A-Z0-9]{4}-?[A-Z0-9]{2,3}$/i.test($('#co
  [D,M,Y].forEach(e=>e.addEventListener('change',sync));
  const sl=setLang;setLang=l=>{sl(l);fill()};
 })();
-Object.assign(T.en,{myName:'Your name',permS:'Allow notifications so your medicine reminders can pop up.',saving:'Saving…',needName:'Please type your name.',noCode:'Code not found. Check it with your family member.',joinedN:n=>'Linked to '+n+'. Opening Family mode…'});
-Object.assign(T.id,{myName:'Nama Anda',permS:'Izinkan notifikasi agar pengingat obat bisa muncul.',saving:'Menyimpan…',needName:'Ketik nama Anda.',noCode:'Kode tidak ditemukan. Cek lagi dengan keluarga Anda.',joinedN:n=>'Terhubung dengan '+n+'. Membuka mode Keluarga…'});
+Object.assign(T.en,{myName:'Your name',permS:'Allow notifications so your medicine reminders can pop up.',saving:'Saving…',needName:'Please type your name.',noCode:'Code not found. Check it with your family member.',joinedN:n=>'Linked to '+n+'. Opening Family mode…',permDenied:'Notifications are blocked. Private (incognito) tabs always block them. Otherwise open phone Settings › Apps › Chrome › Notifications, turn them on, then come back.',permWait:'No question appeared? Look for a bell or an "Allow" bar at the top or bottom of the screen, or turn notifications on in phone Settings.',permNo:'This browser cannot show notifications. Please open Sehati in Chrome.'});
+Object.assign(T.id,{myName:'Nama Anda',permS:'Izinkan notifikasi agar pengingat obat bisa muncul.',saving:'Menyimpan…',needName:'Ketik nama Anda.',noCode:'Kode tidak ditemukan. Cek lagi dengan keluarga Anda.',joinedN:n=>'Terhubung dengan '+n+'. Membuka mode Keluarga…',permDenied:'Notifikasi diblokir. Tab pribadi (incognito) selalu memblokirnya. Jika bukan, buka Pengaturan ponsel › Aplikasi › Chrome › Notifikasi, aktifkan, lalu kembali ke sini.',permWait:'Tidak muncul pertanyaan? Cari ikon lonceng atau bilah "Izinkan" di atas atau bawah layar, atau aktifkan notifikasi di Pengaturan ponsel.',permNo:'Browser ini tidak bisa menampilkan notifikasi. Buka Sehati di Chrome.'});
 setLang(/^id/i.test(navigator.language)?'id':'en');
 (function(){
  // already set up on this phone? go straight to the app
@@ -715,7 +716,12 @@ setLang(/^id/i.test(navigator.language)?'id':'en');
  sb.addEventListener('click',e=>{e.stopImmediatePropagation();inp.click()},true);
  inp.onchange=()=>{const f=inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=256,k=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,z,z);photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(im.src);upd();document.dispatchEvent(new CustomEvent('selfie',{detail:true}))};im.src=URL.createObjectURL(f);inp.value=''};
  // notifications: the browser's own question
- const ask=async()=>{if('Notification' in window){try{await Notification.requestPermission()}catch(e){}}permOn.add('pNotif');updPerm()};
+ const pm=$('#permMsg'),granted=()=>{permOn.add('pNotif');updPerm();msg(pm,'')};
+ const ask=async()=>{if(!('Notification' in window)){msg(pm,t('permNo'),true);return}if(Notification.permission==='granted')return granted();
+  // the phone may never answer (quiet prompt): stop waiting after 5 s and explain
+  const r=await Promise.race([Notification.requestPermission().catch(()=>'denied'),new Promise(ok=>setTimeout(()=>ok('wait'),5000))]);
+  r==='granted'?granted():msg(pm,t(r==='wait'?'permWait':'permDenied'),true)};
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&window.Notification&&Notification.permission==='granted')granted()});
  $('#permAll').onclick=ask;$('[data-perm=pNotif] .mini').onclick=ask;
  if(window.Notification&&Notification.permission==='granted'){permOn.add('pNotif');updPerm()}
  const msg=(el,txt,bad)=>{el.textContent=txt;el.classList.toggle('err',!!bad)};

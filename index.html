@@ -583,7 +583,7 @@ $('#testPush').onclick=async()=>{pushing=false;await pushSub();const reg=await n
   st.textContent=mine&&mine.status>=200&&mine.status<300?t('pushOk'):t('pushFail')+' '+(mine?mine.host+' '+mine.status+' '+(mine.body||''):'no phone')}
  catch(e){st.textContent=t('pushFail')+' '+(e.message||e)}};
 // shortcut: bump VER by hand with each release; tap reloads the newest version (installed apps have no reload button)
-const VER='2026-12-14.17';$('#ver').onclick=()=>location.reload();
+const VER='1.0.18';$('#ver').onclick=()=>location.reload();
 $('#testAlarm').onclick=()=>{const g=groups(today())[0];ring({key:null,day:today(),k:g?g.k:'b',time:tstr(nowMin()),list:g?g.list:[]})};
 $('#meAv').onclick=()=>$('#photoIn').click();
 $('#photoIn').onchange=()=>{const f=$('#photoIn').files[0];if(!f)return;const im=new Image();im.onload=async()=>{const c=document.createElement('canvas'),z=256,k=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,z,z);URL.revokeObjectURL(im.src);const photo=c.toDataURL('image/jpeg',.8);await q(sb.from('profiles').update({photo}).eq('id',ME));P.photo=photo;renderMe()};im.src=URL.createObjectURL(f);$('#photoIn').value=''};

@@ -32,6 +32,7 @@ assert.strictEqual(run('08:00',[{ medicine_id: 'm1', day: '2026-12-14', meal: 'b
 const tk=[{ medicine_id: 'm1', day: '2026-12-14', meal: 'b', at: '2026-12-14T01:05:00Z' }];
 m=run('08:06', tk, new Set(['p|2026-12-14|b|m1|miss'])); assert.strictEqual(m.length,1); assert.strictEqual(m[0].to,'r'); assert.strictEqual(m[0].title,'✓ Budi took it · 08:05');
 assert.strictEqual(run('08:07', tk, new Set(['p|2026-12-14|b|m1|miss','p|2026-12-14|b|m1|took'])).length, 0, 'taken note once');
-assert.strictEqual(run('07:30', tk).length, 0, 'no taken note without a miss alert');
+m=run('07:30',[{ medicine_id: 'm1', day: '2026-12-14', meal: 'b', at: '2026-12-14T00:25:00Z' }]); assert.strictEqual(m.length,1,'taken on time: family told'); assert.strictEqual(m[0].title,'✓ Budi took it · 07:25');
+assert.strictEqual(run('09:30',[{ medicine_id: 'm1', day: '2026-12-14', meal: 'b', at: '2026-12-14T00:25:00Z' }]).length,0,'old dose not announced');
 assert.strictEqual(due({ profiles: [pat], meds: [{ ...meds[0], stopped_at: '2026-12-10' }], doses: [], links, sent: new Set(), at: at('07:20') }).length, 0, 'stopped med');
 console.log('logic tests pass');

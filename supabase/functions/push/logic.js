@@ -1,7 +1,7 @@
 // Which push messages are due right now. Pure function: same rules as the app (index.html itemsFor / isMissed).
 // Reminder at meal start ("before") or 20 min after ("after"); repeats every 15 min for 2 hours while not taken
 // (same 2 hours the in-app alarm offers the dose); family alert once the dose is notify_after minutes late,
-// and a "taken" note to the family if it is taken after that alert.
+// and a "taken" note to the family whenever a dose is taken.
 
 const W = { r: 5, miss: 30 }; // send windows in minutes, so a late cron run still sends once
 const TXT = {
@@ -43,13 +43,14 @@ export function due({ profiles, meds, doses, links, sent, at = new Date() }) {
     const doseFor = it => doses.find(d => d.medicine_id === it.m.id && d.day === day && d.meal === it.k);
     const all = itemsFor(meds.filter(m => m.user_id === p.id), p.meals, day, wd), open = all.filter(it => !doseFor(it));
     const rels = links.filter(l => l.patient_id === p.id);
-    // taken after the family was told it was missed: tell them it's fine now
+    // taken: tell the family (only recent doses, so old ones are not announced after a restart)
     for (const it of all) {
       const d = doseFor(it), key = day + '|' + it.k + '|' + it.m.id;
-      if (!d || !sent.has(p.id + '|' + key + '|miss') || sent.has(p.id + '|' + key + '|took')) continue;
+      if (!d || sent.has(p.id + '|' + key + '|took')) continue;
+      if (!sent.has(p.id + '|' + key + '|miss') && !(d.at && at - new Date(d.at) < 30 * 60000)) continue;
       for (const l of rels) {
         const R = tx((P.get(l.relative_id) || {}).lang);
-        out.push({ to: l.relative_id, owner: p.id, key: key + '|took', tag: 'm|' + p.id + '|' + day + '|' + it.k, title: '✓ ' + p.name + ' ' + R.took + (d.at ? ' · ' + hm(d.at, p.tz || 'Asia/Jakarta') : ''), body: medName(it.m) + ' · ' + R[it.k] });
+        out.push({ to: l.relative_id, owner: p.id, key: key + '|took', tag: 'took|' + key, title: '✓ ' + p.name + ' ' + R.took + (d.at ? ' · ' + hm(d.at, p.tz || 'Asia/Jakarta') : ''), body: medName(it.m) + ' · ' + R[it.k] });
       }
     }
     const groups = {};

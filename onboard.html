@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f766e">
 <title>Sehati</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&text=Sehati&display=swap"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@700&text=Sehati&display=swap"><script src="tip.js"></script><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
 <style>
 body{margin:0;font-family:var(--font-sans,system-ui,sans-serif);background:var(--background,#fff);color:var(--foreground,#171717)}
 .wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
@@ -253,6 +253,7 @@ html,body{height:100%;background:#f8fbfa}
 .err{color:#c2410c;font-weight:700}
 .perm[hidden]{display:none}
 #code::placeholder{color:#b9cbc7}
+.tip{background:#fff7ed;border:2px solid #f97316;border-radius:12px;padding:12px;font-weight:600;color:#7c2d12}.tip p{margin:0 0 10px}.tip .btn{display:block;text-align:center;text-decoration:none}
 .dob{display:grid;grid-template-columns:1fr 1.6fr 1.2fr;gap:8px}
 .brand{display:flex;align-items:center;gap:10px;margin:0 0 8px}.brand img{width:44px;height:44px}.brand b{font-family:"Plus Jakarta Sans",system-ui,sans-serif;font-weight:700;font-size:30px;letter-spacing:-.8px;color:#134e4a}
 </style>
@@ -421,6 +422,7 @@ html,body{height:100%;background:#f8fbfa}
   <!-- 0 language -->
   <section class="step on" data-step="0">
    <div class="brand"><img src="icon.svg" alt=""><b>Sehati</b></div>
+   <div class="tip" hidden></div>
    <p class="t">Choose your language<br><span lang="id" style="font-weight:600;color:#4b635f">Pilih bahasa Anda</span></p>
    <button class="choice" aria-pressed="true" data-lang="en"><svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="ukT"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg><span lang="en"><b>English</b><small>Use the app in English</small></span></button>
    <button class="choice" aria-pressed="false" data-lang="id"><svg class="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="1" fill="#E70011"/><rect y="1" width="3" height="1" fill="#fff"/></svg><span lang="id"><b>Bahasa Indonesia</b><small>Gunakan aplikasi dalam Bahasa Indonesia</small></span></button>
@@ -545,6 +547,7 @@ html,body{height:100%;background:#f8fbfa}
    <button type="button" class="permAll" id="permAll" data-i18n="permAll">Allow all (recommended)</button>
    <div class="perm" data-perm="pNotif"><span class="grow"><b data-i18n="pNotif"></b><small data-i18n="pNotifS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
    <p class="s" id="permMsg" aria-live="polite"></p>
+   <div class="tip" hidden></div>
    <div class="perm" data-perm="pAlarm" hidden><span class="grow"><b data-i18n="pAlarm"></b><small data-i18n="pAlarmS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
    <div class="perm" data-perm="pLock" hidden><span class="grow"><b data-i18n="pLock"></b><small data-i18n="pLockS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
    <div class="perm" data-perm="pBatt" hidden><span class="grow"><b data-i18n="pBatt"></b><small data-i18n="pBattS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
@@ -702,7 +705,7 @@ $('#codeJoin').onclick=()=>{const ok=/^[A-Z0-9]{4}-?[A-Z0-9]{2,3}$/i.test($('#co
  const sync=()=>{const d=+D.value,m=+M.value,y=+Y.value,ok=d&&m&&y&&new Date(y,m-1,d).getDate()===d;
   bd.value=ok?y+'-'+String(m).padStart(2,'0')+'-'+String(d).padStart(2,'0'):'';updAge()};
  [D,M,Y].forEach(e=>e.addEventListener('change',sync));
- const sl=setLang;setLang=l=>{sl(l);fill()};
+ const sl=setLang;setLang=l=>{sl(l);fill();showTips(l)};
 })();
 Object.assign(T.en,{myName:'Your name',permS:'Allow notifications so your medicine reminders can pop up.',saving:'Saving…',needName:'Please type your name.',noCode:'Code not found. Check it with your family member.',joinedN:n=>'Linked to '+n+'. Opening Family mode…',permDenied:'Notifications are blocked. Private (incognito) tabs always block them. Otherwise open phone Settings › Apps › Chrome › Notifications, turn them on, then come back.',permWait:'No question appeared? Look for a bell or an "Allow" bar at the top or bottom of the screen, or turn notifications on in phone Settings.',permNo:'This browser cannot show notifications. Please open Sehati in Chrome.'});
 Object.assign(T.id,{myName:'Nama Anda',permS:'Izinkan notifikasi agar pengingat obat bisa muncul.',saving:'Menyimpan…',needName:'Ketik nama Anda.',noCode:'Kode tidak ditemukan. Cek lagi dengan keluarga Anda.',joinedN:n=>'Terhubung dengan '+n+'. Membuka mode Keluarga…',permDenied:'Notifikasi diblokir. Tab pribadi (incognito) selalu memblokirnya. Jika bukan, buka Pengaturan ponsel › Aplikasi › Chrome › Notifikasi, aktifkan, lalu kembali ke sini.',permWait:'Tidak muncul pertanyaan? Cari ikon lonceng atau bilah "Izinkan" di atas atau bawah layar, atau aktifkan notifikasi di Pengaturan ponsel.',permNo:'Browser ini tidak bisa menampilkan notifikasi. Buka Sehati di Chrome.'});

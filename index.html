@@ -87,6 +87,17 @@ label.lb{font-size:14px;font-weight:700;color:var(--sub);display:flex;justify-co
 .hrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
 .hrow .w{font-weight:800;width:24px;text-align:center}
 .hday{font-weight:800;margin:12px 0 0;color:var(--tl)}
+/* daily words after the first / last dose */
+#p-words{z-index:45}
+#p-words.am{background:linear-gradient(#fff7e6,#fffdf8)}#p-words.pm{background:linear-gradient(#14243d,#1d3150);color:#e8eef7}
+#p-words .sky{font-size:64px;text-align:center;margin-top:20px}
+#p-words .t{text-align:center}
+#p-words .quote{border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:8px}
+#p-words.am .quote{background:#fff;border:1px solid #f1dfc0}#p-words.pm .quote{background:#263c5e;border:1px solid #34507a}
+#p-words .q{font-size:19px;line-height:1.45;font-weight:700;margin:0;font-family:Georgia,serif}
+#p-words .src{font-size:13px;opacity:.75}
+#p-words .s{text-align:center}#p-words.pm .s{color:#c7d3e6}
+#p-words .stats{display:flex;justify-content:center;gap:10px}#p-words .stats b{font-size:26px;display:block;text-align:center}
 /* alarm */
 #alarm{background:#fff7ed;z-index:40}
 #alarm .clock{font-size:64px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:var(--or);margin:6px 0 0}
@@ -243,6 +254,15 @@ label.lb{font-size:14px;font-weight:700;color:var(--sub);display:flex;justify-co
  <button class="btn g" id="invLater" data-t="invLater"></button>
 </div></div>
 
+<div class="page" id="p-words" role="dialog" aria-labelledby="wT"><div class="in">
+ <div class="sky" id="wSky" aria-hidden="true"></div>
+ <p class="t" id="wT"></p>
+ <div class="stats" id="wStats"></div>
+ <div class="quote"><p class="q" id="wQ"></p><span class="src" id="wSrc"></span></div>
+ <p class="s" id="wNext"></p>
+ <button class="btn" id="wBtn" style="margin-top:auto"></button>
+</div></div>
+
 <!-- ALARM -->
 <div class="page" id="alarm" role="alertdialog" aria-labelledby="alT"><div class="in">
  <svg class="bell" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-11 0-18 8-18 19v13l-6 8h48l-6-8V25C50 14 43 6 32 6z" fill="#f59e0b"/><circle cx="32" cy="52" r="6" fill="#c2410c"/></svg>
@@ -279,7 +299,7 @@ const T={en:{
  missed:'Missed',taken:"I've taken it",snooze:'Remind me in 10 minutes',alarmT:'Time for your medicine',
  future:'This day has not come yet.',tapHint:'Ticks appear when you tap "I\'ve taken it" on the reminder.',
  hStart:'Started',hStop:'Stopped',hNone:'Nothing yet.',
- myFamily:'My family',invT:'Invite your family',invLater:'Later, add my medicine first',sendCode:'Send code',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
+ myFamily:'My family',wMorning:n=>'Thank you, '+n+'! Good morning.',wNight:n=>'Well done today, '+n+'.',wStart:'Start my day',wGood:'Good night',wTaken:'doses taken',wNextMed:(m,h)=>'Next medicine: '+m+' at '+h+'.',wTomorrow:h=>'Rest well. Tomorrow\'s first dose: '+h+'.',invT:'Invite your family',invLater:'Later, add my medicine first',sendCode:'Send code',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
  shareMsg:(n,c,u)=>n+' invites you to Sehati, to help with medicine reminders.\nOpen '+u+' , choose "Someone in my family", and enter the code: '+c,
  famSee:'What can family see?',acc1:'Alerts only',acc2:'Alerts + last 7 days',acc3:'Alerts + full history',contacts:'Contacts',
  joinH:'Look after someone',joinS:"Enter the invite code from their Sehati app.",join:'Join',noCode:'Code not found.',joinedT:n=>'Linked to '+n+'.',
@@ -311,7 +331,7 @@ const T={en:{
  missed:'Terlewat',taken:'Sudah saya minum',snooze:'Ingatkan 10 menit lagi',alarmT:'Waktunya minum obat',
  future:'Hari ini belum tiba.',tapHint:'Centang muncul saat Anda menekan "Sudah saya minum" di pengingat.',
  hStart:'Mulai',hStop:'Dihentikan',hNone:'Belum ada.',
- myFamily:'Keluarga saya',invT:'Undang keluarga Anda',invLater:'Nanti, tambah obat dulu',sendCode:'Kirim kode',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
+ myFamily:'Keluarga saya',wMorning:n=>'Terima kasih, '+n+'! Selamat pagi.',wNight:n=>'Hebat hari ini, '+n+'.',wStart:'Mulai hari saya',wGood:'Selamat malam',wTaken:'dosis diminum',wNextMed:(m,h)=>'Obat berikutnya: '+m+' pukul '+h+'.',wTomorrow:h=>'Selamat beristirahat. Dosis pertama besok: '+h+'.',invT:'Undang keluarga Anda',invLater:'Nanti, tambah obat dulu',sendCode:'Kirim kode',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
  shareMsg:(n,c,u)=>n+' mengundang Anda ke Sehati untuk membantu pengingat obat.\nBuka '+u+' , pilih "Anggota keluarga saya", lalu masukkan kode: '+c,
  famSee:'Apa yang bisa dilihat keluarga?',acc1:'Peringatan saja',acc2:'Peringatan + 7 hari',acc3:'Peringatan + semua riwayat',contacts:'Kontak',
  joinH:'Menjaga seseorang',joinS:'Masukkan kode undangan dari aplikasi Sehati mereka.',join:'Gabung',noCode:'Kode tidak ditemukan.',joinedT:n=>'Terhubung dengan '+n+'.',
@@ -567,8 +587,42 @@ function ring(g){ringing=g;const al=$('#alarm');al.classList.add('on');
  $('#alList').innerHTML=g.list.map(it=>'<div class="card"><span class="ic">💊</span><span class="grow"><b style="font-size:18px">'+esc(medName(it.m))+'</b><br><span class="s">'+esc(t('tablet')(it.m.qty))+'</span></span></div>').join('');
  playLoop(P.tone,120);
  if(document.hidden)notify(t('alarmT'),g.list.map(it=>medName(it.m)).join(', ')+' · '+t(g.k),g.key||'test')}
+// shortcut: fixed sets rotate by day of year; upgrade to the yearly downloadable set + source choice from the design
+const QAM=[
+ {en:'A journey of a thousand miles begins with a single step.',id:'Perjalanan seribu mil dimulai dengan satu langkah.',src:'Lao Tzu, Tao Te Ching, ch. 64'},
+ {en:'Little by little, it becomes a hill.',id:'Sedikit demi sedikit, lama-lama menjadi bukit.',src:'Indonesian proverb'},
+ {en:'Where there is a will, there is a way.',id:'Di mana ada kemauan, di situ ada jalan.',src:'Proverb'},
+ {en:'Pain first, joy later: row upstream first, then swim to the shore.',id:'Berakit-rakit ke hulu, berenang-renang ke tepian; bersakit-sakit dahulu, bersenang-senang kemudian.',src:'Indonesian proverb'},
+ {en:'United we stand, divided we fall.',id:'Bersatu kita teguh, bercerai kita runtuh.',src:'Proverb'},
+ {en:'Fall seven times, stand up eight.',id:'Jatuh tujuh kali, bangkit delapan kali.',src:'Japanese proverb'},
+ {en:'While we put life off, it runs past us.',id:'Selagi kita menunda, hidup berlalu.',src:'Seneca, Letters to Lucilius 1'},
+ {en:'Do not think lightly of good, saying "it will not come to me". Drop by drop the water pot is filled.',id:'Jangan meremehkan kebaikan, dengan berpikir "itu tak akan datang padaku". Tetes demi tetes, tempayan pun terisi.',src:'Dhammapada, verse 122'}];
+const QPM=[
+ {en:'Health is the greatest gift, contentment the greatest wealth.',id:'Kesehatan adalah anugerah terbesar, rasa puas adalah kekayaan terbesar.',src:'Dhammapada, verse 204'},
+ {en:'Mind leads all things. Speak or act with a pure mind, and happiness follows like a shadow that never leaves.',id:'Pikiran mendahului segalanya. Berucap atau bertindak dengan pikiran murni, kebahagiaan mengikuti bagai bayangan yang tak pernah pergi.',src:'Dhammapada, verse 2'},
+ {en:'Hatred is never ended by hatred, but by love alone. This is an ancient law.',id:'Kebencian tak pernah berakhir dengan kebencian, hanya dengan cinta kasih. Inilah hukum yang abadi.',src:'Dhammapada, verse 5'},
+ {en:'Better than a thousand useless words is one useful word that brings peace.',id:'Lebih baik satu kata bermanfaat yang membawa damai daripada seribu kata tanpa makna.',src:'Dhammapada, verse 100'},
+ {en:'Greater than conquering a thousand men in battle is to conquer oneself.',id:'Lebih mulia menaklukkan diri sendiri daripada menaklukkan seribu orang dalam pertempuran.',src:'Dhammapada, verse 103'},
+ {en:'As a solid rock is not shaken by the wind, the wise are not moved by praise or blame.',id:'Bagai batu karang yang tak goyah diterpa angin, orang bijak tak tergoyahkan oleh pujian maupun celaan.',src:'Dhammapada, verse 81'},
+ {en:'Avoid all evil, do good, purify the mind: this is the teaching of the Buddhas.',id:'Hindari kejahatan, lakukan kebaikan, sucikan pikiran: inilah ajaran para Buddha.',src:'Dhammapada, verse 183'},
+ {en:'A mind that is tamed brings happiness.',id:'Pikiran yang terkendali membawa kebahagiaan.',src:'Dhammapada, verse 35'},
+ {en:'Overcome anger with calm, wrong with goodness, meanness with giving, and lies with truth.',id:'Kalahkan amarah dengan ketenangan, kejahatan dengan kebaikan, kekikiran dengan kemurahan hati, dan dusta dengan kebenaran.',src:'Dhammapada, verse 223'}];
+// morning words after the first dose group (before noon), night words after the last (from 15:00)
+function dailyWords(g,test){const gs=groups(g.day).sort((a,b)=>tmin(a.time)-tmin(b.time)),h=tmin(g.time);
+ const pm=test?nowMin()>=900:(gs.length&&gs[gs.length-1].time===g.time&&h>=900),am=test?!pm:(gs.length&&gs[0].time===g.time&&h<720);
+ if(!pm&&!am)return;const doy=Math.floor((new Date(g.day)-new Date(g.day.slice(0,4)+'-01-01'))/864e5),Q=(pm?QPM:QAM)[doy%(pm?QPM:QAM).length];
+ const first=(P.name||'').trim().split(' ')[0]||'';
+ $('#p-words').className='page on '+(pm?'pm':'am');$('#wSky').textContent=pm?'🌙':'☀️';
+ $('#wT').textContent=t(pm?'wNight':'wMorning')(first);
+ const all=itemsFor(MEDS,P.meals,g.day),done=all.filter(it=>doseOf(DOSES,it,g.day)).length;
+ $('#wStats').innerHTML=pm?'<div><b>'+done+'/'+all.length+'</b><span>'+esc(t('wTaken'))+'</span></div>':'';
+ $('#wQ').textContent='“'+Q[lang==='id'?'id':'en']+'”';$('#wSrc').textContent='— '+(lang==='id'?Q.src.replace('verse','syair').replace('ch.','bab').replace('Letters to Lucilius','Surat untuk Lucilius').replace('Indonesian proverb','Peribahasa Indonesia').replace('Japanese proverb','Peribahasa Jepang').replace('Proverb','Peribahasa'):Q.src);
+ const nx=gs.find(x=>tmin(x.time)>h),tm=groups(addDays(g.day,1)).sort((a,b)=>tmin(a.time)-tmin(b.time))[0];
+ $('#wNext').textContent=pm?(tm?t('wTomorrow')(tm.time):''):(nx?t('wNextMed')(nx.list.map(it=>medName(it.m)).join(', '),nx.time):'');
+ $('#wBtn').textContent=t(pm?'wGood':'wStart')}
+$('#wBtn').onclick=()=>{$('#p-words').classList.remove('on');render()};
 function endRing(){stopSound();$('#alarm').classList.remove('on');ringing=null}
-$('#alTaken').onclick=async()=>{const g=ringing;endRing();if(!g.key)return;localStorage.setItem(g.key,'done');await markTaken(g.list.filter(it=>!doseOf(DOSES,it,g.day)),g.day)};
+$('#alTaken').onclick=async()=>{const g=ringing;endRing();if(!g.key)return dailyWords(g,true);localStorage.setItem(g.key,'done');await markTaken(g.list.filter(it=>!doseOf(DOSES,it,g.day)),g.day);dailyWords(g)};
 $('#alSnooze').onclick=()=>{const g=ringing;endRing();if(g.key)localStorage.setItem(g.key,String(Date.now()+10*60000))};
 function checkAlarms(){if(!P||ringing)return;const d=today(),n=nowMin();
  for(const g of groups(d)){const st=tmin(g.time);if(n<st||n>st+120)continue;

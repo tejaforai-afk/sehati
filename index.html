@@ -47,6 +47,7 @@ label.lb{font-size:14px;font-weight:700;color:var(--sub);display:flex;justify-co
 .tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--sub);padding:6px 0}
 .tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs button.on{color:var(--tl)}
+.tabs button{position:relative}.badge{position:absolute;top:0;left:50%;margin-left:6px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#dc2626;color:#fff;font-size:12px;font-weight:800;line-height:20px;text-align:center;box-sizing:border-box}
 .tabs .plus span:first-child{width:44px;height:44px;margin-top:-18px;border-radius:50%;background:var(--tl);color:#fff;font-size:30px;line-height:42px;font-weight:600;box-shadow:0 3px 8px rgba(15,118,110,.35)}
 /* calendar */
 .mon{display:flex;align-items:center;justify-content:space-between}
@@ -182,7 +183,7 @@ label.lb{font-size:14px;font-weight:700;color:var(--sub);display:flex;justify-co
   <button data-tab="cal"><svg aria-hidden="true"><use href="#tab-cal"/></svg><span data-t="tCal"></span></button>
   <button data-tab="meds"><svg aria-hidden="true"><use href="#tab-med"/></svg><span data-t="tMeds"></span></button>
   <button class="plus" data-go="upd"><span>+</span><span data-t="tUpd"></span></button>
-  <button data-tab="fam"><svg aria-hidden="true"><use href="#tab-fam"/></svg><span data-t="tFam"></span></button>
+  <button data-tab="fam"><svg aria-hidden="true"><use href="#tab-fam"/></svg><span data-t="tFam"></span><span class="badge" id="famBadge" hidden></span></button>
   <button data-tab="me"><svg aria-hidden="true"><use href="#tab-me"/></svg><span data-t="tMe"></span></button>
  </nav>
 </div>
@@ -376,7 +377,7 @@ function applyWords(){document.documentElement.lang=lang;$$('[data-t]').forEach(
 
 // ---------- navigation ----------
 let tab='cal';
-function show(name){tab=name;$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+name));$$('.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));render()}
+function show(name){tab=name;famBadge();$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+name));$$('.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));render()}
 function open(id){$$('.page.on:not(#alarm)').forEach(p=>p.classList.remove('on'));$('#'+id).classList.add('on')}
 function closeAll(){$$('.page.on:not(#alarm)').forEach(p=>p.classList.remove('on'));render()}
 $$('.tabs [data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));
@@ -576,7 +577,14 @@ function checkAlarms(){if(!P||ringing)return;const d=today(),n=nowMin();
   ring({...g,key,list:open});return}
  // family: missed doses of people I look after
  FOLLOW.forEach(f=>itemsFor(f.meds,f.p.meals,d).forEach(it=>{if(!isMissed(it,d,f.doses,f.p.notify_after))return;const k='sehati.miss.'+f.id+'.'+d+'.'+it.k+'.'+it.m.id;if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
-  notify(f.p.name+' · '+t('missed'),medName(it.m)+' · '+t(it.k)+' '+it.time,k);toast(f.p.name+': '+medName(it.m)+' '+t('missedAt'))}))}
+  notify(f.p.name+' · '+t('missed'),medName(it.m)+' · '+t(it.k)+' '+it.time,k);toast(f.p.name+': '+medName(it.m)+' '+t('missedAt'))}));famBadge()}
+
+// red badge on Family (and the home-screen icon) for missed doses not yet looked at; opening Family clears it
+function famBadge(){if(!P)return;const d=today();let n=0;
+ FOLLOW.forEach(f=>itemsFor(f.meds,f.p.meals,d).forEach(it=>{if(!isMissed(it,d,f.doses,f.p.notify_after))return;const k='sehati.seen.'+f.id+'.'+d+'.'+it.k+'.'+it.m.id;
+  if(tab==='fam'&&!document.hidden)localStorage.setItem(k,'1');else if(!localStorage.getItem(k))n++}));
+ const b=$('#famBadge');b.hidden=!n;b.textContent=n>9?'9+':n;$('[data-tab=fam]').setAttribute('aria-label',t('tFam')+(n?' · '+n+' '+t('missed'):''));
+ try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch(e){}}
 
 // ---------- start ----------
 function render(){if(!P)return;applyWords();

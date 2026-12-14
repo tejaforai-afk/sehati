@@ -24,7 +24,7 @@ Deno.serve(async () => {
     const [profiles, meds, doses, log] = await Promise.all([
       must<any[]>(sb.from('profiles').select('id,name,lang,meals,notify_after,tz').in('id', ids)),
       must<any[]>(sb.from('medicines').select('*').in('user_id', ids)),
-      must<any[]>(sb.from('doses').select('medicine_id,day,meal').in('user_id', ids).gte('day', since)),
+      must<any[]>(sb.from('doses').select('medicine_id,day,meal,at').in('user_id', ids).gte('day', since)),
       must<any[]>(sb.from('push_log').select('user_id,key').in('user_id', ids)),
     ]);
     const sent = new Set(log.map(l => l.user_id + '|' + l.key));

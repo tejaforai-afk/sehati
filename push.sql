@@ -34,3 +34,7 @@ select cron.schedule('sehati-push', '* * * * *', $$
     headers := '{"Content-Type": "application/json"}'::jsonb,
     body := '{}'::jsonb)
 $$);
+
+-- the sender runs as service_role; this project does not grant table access to it by default
+grant usage on schema public to service_role;
+grant select, insert, update, delete on profiles, medicines, doses, family_links, push_subs, push_log to service_role;

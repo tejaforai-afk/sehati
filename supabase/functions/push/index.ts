@@ -49,6 +49,6 @@ Deno.serve(async () => {
     return new Response(`sent ${ok} of ${msgs.length}`);
   } catch (e) {
     console.error(e);
-    return new Response('error', { status: 500 });
+    return new Response('error: ' + ((e as any)?.message ?? (e as any)?.code ?? 'unknown'), { status: 500 });
   }
 });

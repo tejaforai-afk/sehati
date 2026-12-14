@@ -633,10 +633,9 @@ function checkAlarms(){if(!P||ringing)return;const d=today(),n=nowMin();
  FOLLOW.forEach(f=>itemsFor(f.meds,f.p.meals,d).forEach(it=>{if(!isMissed(it,d,f.doses,f.p.notify_after))return;const k='sehati.miss.'+f.id+'.'+d+'.'+it.k+'.'+it.m.id;if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
   notify(f.p.name+' · '+t('missed'),medName(it.m)+' · '+t(it.k)+' '+it.time,k);toast(f.p.name+': '+medName(it.m)+' '+t('missedAt'))}));famBadge()}
 
-// red badge on Family (and the home-screen icon) for missed doses not yet looked at; opening Family clears it
+// red badge on Family (and the home-screen icon): today's missed doses; goes away only when they are taken
 function famBadge(){if(!P)return;const d=today();let n=0;
- FOLLOW.forEach(f=>itemsFor(f.meds,f.p.meals,d).forEach(it=>{if(!isMissed(it,d,f.doses,f.p.notify_after))return;const k='sehati.seen.'+f.id+'.'+d+'.'+it.k+'.'+it.m.id;
-  if(tab==='fam'&&!document.hidden)localStorage.setItem(k,'1');else if(!localStorage.getItem(k))n++}));
+ FOLLOW.forEach(f=>itemsFor(f.meds,f.p.meals,d).forEach(it=>{if(isMissed(it,d,f.doses,f.p.notify_after))n++}));
  const b=$('#famBadge');b.hidden=!n;b.textContent=n>9?'9+':n;$('[data-tab=fam]').setAttribute('aria-label',t('tFam')+(n?' · '+n+' '+t('missed'):''));
  try{n?navigator.setAppBadge?.(n):navigator.clearAppBadge?.()}catch(e){}}
 

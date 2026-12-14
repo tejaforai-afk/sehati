@@ -595,6 +595,9 @@ async function boot(){
  // refresh family data every 2 minutes and when the app comes back to the front
  setInterval(async()=>{if(FOLLOW.length){await loadFollow();if(tab==='fam')renderFam()}},120000);
  document.addEventListener('visibilitychange',async()=>{if(!document.hidden){await Promise.all([loadMine(),loadFollow()]);render();checkAlarms()}});
+ // live: a followed person's dose shows within seconds (needs doses in the supabase_realtime publication)
+ let liveT;sb.channel('doses-live').on('postgres_changes',{event:'*',schema:'public',table:'doses'},p=>{if((p.new||{}).user_id===ME)return;
+  clearTimeout(liveT);liveT=setTimeout(async()=>{if(!FOLLOW.length)return;await loadFollow();if(tab==='fam')renderFam()},1000)}).subscribe();
  // midnight: move "today"
  let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();sel=lastDay;calStart=null;mealTab=null;render()}},60000)}
 boot();

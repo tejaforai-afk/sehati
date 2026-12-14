@@ -126,3 +126,6 @@ grant usage on schema public to authenticated;
 grant select, insert, update, delete on profiles, medicines, doses to authenticated;
 grant select, delete on family_links to authenticated;
 grant execute on function join_family(text, text), is_family(uuid), family_days(uuid), new_invite_code() to authenticated;
+
+-- live updates for family members (Realtime respects the policies above)
+alter publication supabase_realtime add table doses;

@@ -120,3 +120,9 @@ create policy f_del on family_links for delete using (patient_id = auth.uid() or
 -- linked family can read the patient's profile row (they were invited); strangers see nothing
 revoke select on profiles from anon;
 grant execute on function join_family(text, text) to authenticated;
+
+-- newer Supabase projects don't open tables to signed-in users by default; row-level security above still limits what each user sees
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on profiles, medicines, doses to authenticated;
+grant select, delete on family_links to authenticated;
+grant execute on function join_family(text, text), is_family(uuid), family_days(uuid), new_invite_code() to authenticated;

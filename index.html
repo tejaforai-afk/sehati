@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Sehati</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--ink:#10302c;--sub:#4b635f;--tl:#0f766e;--tlb:#e6f4f1;--line:#d5e3e0;--or:#c2410c;--orb:#fff1e8;--ok:#15803d;--bg:#f8fbfa}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+.app{max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg)}
+main{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 20px}
+.view{display:none;flex-direction:column;gap:10px}.view.on{display:flex}
+.t{font-size:22px;font-weight:800;margin:0;line-height:1.25}
+.h{font-size:15px;font-weight:800;margin:8px 0 0;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
+.s{color:var(--sub);font-size:14px;margin:0;line-height:1.4}
+.b{font-weight:700}.grow{flex:1;min-width:0}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;display:flex;gap:12px;align-items:center}
+.card.col{flex-direction:column;align-items:stretch;gap:8px}
+button.card{width:100%;text-align:left}
+.ic{width:42px;height:42px;border-radius:12px;background:var(--tlb);color:var(--tl);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:18px;flex:none;overflow:hidden}
+.ic img{width:100%;height:100%;object-fit:cover}
+.tag{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--tlb);color:var(--tl);font-weight:700;white-space:nowrap}
+.tag.or{background:var(--orb);color:var(--or)}.tag.ok{background:#e8f7ee;color:var(--ok)}
+.btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-weight:800;font-size:17px;background:var(--tl);color:#fff;text-align:center;text-decoration:none;min-height:52px}
+.btn.g{background:#fff;color:var(--tl);border:2px solid var(--tl)}.btn.r{background:#b91c1c}.btn.okb{background:var(--ok)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.lnk{border:0;background:none;color:var(--tl);font-weight:700;padding:6px 0;text-decoration:underline}
+.lnk.r{color:#b91c1c}
+input[type=text],input[type=time],select{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:12px;font:inherit;color:var(--ink)}
+label.lb{font-size:14px;font-weight:700;color:var(--sub);display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.pills{display:grid;gap:6px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+.pill{border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 4px;font-weight:700;font-size:15px}
+.pill[aria-pressed=true]{border-color:var(--tl);background:var(--tlb);color:var(--tl)}
+.days{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.day{border:2px solid var(--line);background:#fff;border-radius:12px;padding:9px 2px;font-weight:700;font-size:14px;color:var(--c)}
+.day[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.sum{background:var(--tlb);color:var(--tl);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
+.sum.miss{background:var(--orb);color:var(--or)}
+/* tabs */
+.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#fff;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--sub);padding:6px 0}
+.tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tabs button.on{color:var(--tl)}
+.tabs .plus span:first-child{width:44px;height:44px;margin-top:-18px;border-radius:50%;background:var(--tl);color:#fff;font-size:30px;line-height:42px;font-weight:600;box-shadow:0 3px 8px rgba(15,118,110,.35)}
+/* calendar */
+.mon{display:flex;align-items:center;justify-content:space-between}
+.mon span{font-size:22px;font-weight:800}
+.mon button{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;color:var(--tl);font-size:22px;font-weight:800}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.cal b{font-size:13px;font-weight:800}
+.cal button{border:2px solid transparent;background:#fff;border-radius:10px;padding:7px 0 5px;font-weight:700;font-size:16px;position:relative}
+.cal button.tod{border-color:var(--line)}
+.cal button[aria-pressed=true]{background:var(--tl);color:#fff;border-color:var(--tl)}
+.cal button i{display:block;width:6px;height:6px;border-radius:50%;margin:2px auto 0;background:transparent}
+.cal button i.ok{background:var(--ok)}.cal button i.or{background:var(--or)}
+.dayrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dayh{font-size:18px;font-weight:800;margin:0}
+.chip{border:2px solid var(--tl);background:#fff;color:var(--tl);border-radius:999px;padding:6px 14px;font-weight:700;font-size:14px}
+.mtabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:#e9efee;border-radius:14px;padding:4px}
+.mtabs button{border:0;background:none;border-radius:10px;padding:8px 0;font-weight:800;font-size:14px;color:var(--sub);display:flex;flex-direction:column;align-items:center;line-height:1.2}
+.mtabs button small{font-size:12px;font-weight:600}
+.mtabs button[aria-selected=true]{background:#fff;color:var(--tl);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.mtabs button.all{color:var(--ok)}
+.dose{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;text-align:left}
+.dose .nm{font-weight:800;font-size:16px;line-height:1.25}
+.dose .ins{font-size:14px;font-weight:600;color:var(--tl)}
+.dose .tm{font-size:18px;font-weight:800;font-variant-numeric:tabular-nums;text-align:right}
+.dose .tm small{display:block;font-size:12px;color:var(--or)}
+.box{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
+.dose.done{background:#f3f7f6}.dose.done .nm{color:var(--sub)}
+.dose.done .box{background:var(--ok);border-color:var(--ok)}
+.dose.miss{border:2px solid var(--or)}
+.empty{text-align:center;padding:18px 12px;border:2px dashed var(--line);border-radius:14px;color:var(--sub);font-weight:600}
+/* sheets and full-screen pages */
+.page{position:fixed;inset:0;z-index:20;background:var(--bg);display:none;justify-content:center}
+.page.on{display:flex}
+.page .in{width:100%;max-width:480px;display:flex;flex-direction:column;gap:10px;padding:14px 16px calc(16px + env(safe-area-inset-bottom));overflow-y:auto}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.x{width:46px;height:46px;border-radius:12px;border:1px solid var(--line);background:#fff;font-size:20px;font-weight:800;color:var(--sub);flex:none}
+.hrow{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.hrow .w{font-weight:800;width:24px;text-align:center}
+.hday{font-weight:800;margin:12px 0 0;color:var(--tl)}
+/* alarm */
+#alarm{background:#fff7ed;z-index:40}
+#alarm .clock{font-size:64px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;color:var(--or);margin:6px 0 0}
+.bell{width:90px;height:90px;margin:10px auto 0;display:block;animation:ring 1s ease-in-out infinite;transform-origin:50% 10%}
+@keyframes ring{0%,100%{transform:rotate(0)}20%{transform:rotate(14deg)}40%{transform:rotate(-12deg)}60%{transform:rotate(8deg)}80%{transform:rotate(-4deg)}}
+@media (prefers-reduced-motion:reduce){.bell{animation:none}}
+.code{font-size:34px;font-weight:800;letter-spacing:.14em;text-align:center;color:var(--tl);background:#fff;border:2px dashed var(--tl);border-radius:14px;padding:10px}
+.me{display:flex;align-items:center;gap:14px}
+.me .ic{width:64px;height:64px;border-radius:50%;font-size:26px}
+.tone{display:flex;gap:8px;align-items:center}
+.tone .pick{flex:1;text-align:left;border:2px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font-weight:700}
+.tone .pick[aria-checked=true]{border-color:var(--tl);background:var(--tlb);color:var(--tl)}
+.tone .play{width:48px;height:48px;border-radius:50%;border:2px solid var(--tl);background:#fff;color:var(--tl);font-size:16px;flex:none}
+.mrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;align-items:center}
+.toast{position:fixed;left:50%;bottom:90px;translate:-50% 0;background:#10302c;color:#fff;padding:12px 16px;border-radius:12px;font-weight:700;z-index:50;max-width:90%;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.banner{background:var(--orb);color:var(--or);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
+#boot{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;background:var(--bg);z-index:60;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+ <symbol id="tab-cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+ <symbol id="tab-med" viewBox="0 0 24 24"><rect x="4" y="8" width="16" height="10" rx="5"/><path d="M12 8v10"/></symbol>
+ <symbol id="tab-fam" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3 3-5 6-5s6 2 6 5M16 5a3 3 0 0 1 0 6M18 15c2 1 3 3 3 5"/></symbol>
+ <symbol id="tab-me" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+</svg>
+
+<div id="boot"><p class="t">Sehati</p><p class="s" id="bootMsg">…</p></div>
+
+<div class="app">
+ <main>
+  <!-- CALENDAR -->
+  <section class="view" id="v-cal">
+   <div class="mon"><button id="calPrev" data-a="prev2">‹</button><span id="calTitle"></span><button id="calNext" data-a="next2">›</button></div>
+   <div class="cal" id="cal"></div>
+   <div class="dayrow"><p class="dayh" id="dayh"></p><button class="chip" id="histBtn" data-t="history"></button></div>
+   <div class="mtabs" role="tablist" id="mtabs"></div>
+   <div id="doses" style="display:flex;flex-direction:column;gap:8px"></div>
+   <p class="s" id="calNote"></p>
+  </section>
+  <!-- MEDICINES -->
+  <section class="view" id="v-meds">
+   <p class="t" data-t="myMeds"></p>
+   <div id="medList" style="display:flex;flex-direction:column;gap:8px"></div>
+   <button class="btn" data-go="add" data-t="newMed"></button>
+   <p class="h" id="stopH" data-t="stopped"></p>
+   <div id="stopList" style="display:flex;flex-direction:column;gap:8px"></div>
+  </section>
+  <!-- FAMILY -->
+  <section class="view" id="v-fam">
+   <div id="follow" style="display:flex;flex-direction:column;gap:10px"></div>
+   <p class="t" data-t="myFamily"></p>
+   <p class="s" data-t="inviteS"></p>
+   <div class="code" id="myCode"></div>
+   <button class="btn" id="share" data-t="shareCode"></button>
+   <div id="links" style="display:flex;flex-direction:column;gap:8px"></div>
+   <p class="h" data-t="famSee"></p>
+   <div class="pills" id="access">
+    <button class="pill" data-acc="alerts" data-t="acc1"></button>
+    <button class="pill" data-acc="week" data-t="acc2"></button>
+    <button class="pill" data-acc="full" data-t="acc3"></button>
+   </div>
+   <p class="h" id="contactsH" data-t="contacts"></p>
+   <div id="contacts" style="display:flex;flex-direction:column;gap:8px"></div>
+   <p class="h" data-t="joinH"></p>
+   <p class="s" data-t="joinS"></p>
+   <input type="text" id="joinCode" placeholder="7KX2-9Q" autocomplete="off" style="font-size:22px;font-weight:800;letter-spacing:.12em;text-align:center">
+   <button class="btn g" id="joinBtn" data-t="join"></button>
+  </section>
+  <!-- PROFILE -->
+  <section class="view" id="v-me">
+   <div class="me"><button class="ic" id="meAv" style="border:0;padding:0"></button><div class="grow"><div class="b" id="meName" style="font-size:20px"></div><div class="s" id="meSub"></div></div></div>
+   <input type="file" id="photoIn" accept="image/*" capture="user" hidden>
+   <p class="h" data-t="language"></p>
+   <div class="pills g2"><button class="pill" data-lang="id">Bahasa Indonesia</button><button class="pill" data-lang="en">English</button></div>
+   <p class="h" data-t="mealTimes"></p>
+   <div id="mealEdit" style="display:flex;flex-direction:column;gap:6px"></div>
+   <button class="btn g" id="mealSave" data-t="saveMeals"></button>
+   <p class="h" data-t="alarmSound"></p>
+   <div id="tones" style="display:flex;flex-direction:column;gap:6px" role="radiogroup"></div>
+   <label class="card" style="cursor:pointer"><input type="checkbox" id="vib" style="width:22px;height:22px;accent-color:var(--tl)"><span class="grow b" data-t="vibrate"></span></label>
+   <p class="h" data-t="notifH"></p>
+   <div class="card col"><div id="notifState" class="b"></div><button class="btn g" id="notifBtn" data-t="notifOn"></button><button class="btn g" id="testAlarm" data-t="testAlarm"></button><p class="s" data-t="openNote"></p></div>
+   <p class="h" id="docH" data-t="docClinic"></p>
+   <div id="docs" style="display:flex;flex-direction:column;gap:8px"></div>
+   <p class="h" id="actH" data-t="actChk"></p>
+   <div id="acts" style="display:flex;flex-direction:column;gap:8px"></div>
+   <button class="lnk r" id="wipe" data-t="wipe"></button>
+  </section>
+ </main>
+ <nav class="tabs">
+  <button data-tab="cal"><svg aria-hidden="true"><use href="#tab-cal"/></svg><span data-t="tCal"></span></button>
+  <button data-tab="meds"><svg aria-hidden="true"><use href="#tab-med"/></svg><span data-t="tMeds"></span></button>
+  <button class="plus" data-go="upd"><span>+</span><span data-t="tUpd"></span></button>
+  <button data-tab="fam"><svg aria-hidden="true"><use href="#tab-fam"/></svg><span data-t="tFam"></span></button>
+  <button data-tab="me"><svg aria-hidden="true"><use href="#tab-me"/></svg><span data-t="tMe"></span></button>
+ </nav>
+</div>
+
+<!-- + UPDATE -->
+<div class="page" id="p-upd"><div class="in">
+ <div class="top"><p class="t" data-t="updT"></p><button class="x" data-close aria-label="Close">✕</button></div>
+ <button class="card" data-go="add"><span class="ic">+</span><span class="grow"><b data-t="newMed"></b><br><small class="s" data-t="newMedS"></small></span></button>
+ <button class="card" data-go="pickChg"><span class="ic">✎</span><span class="grow"><b data-t="chgDose"></b><br><small class="s" data-t="chgDoseS"></small></span></button>
+ <button class="card" data-go="pickStop"><span class="ic" style="color:#b91c1c;background:#fde8e8">■</span><span class="grow"><b data-t="stopMed"></b><br><small class="s" data-t="stopMedS"></small></span></button>
+</div></div>
+
+<!-- PICK A MEDICINE -->
+<div class="page" id="p-pick"><div class="in">
+ <div class="top"><p class="t" id="pickT"></p><button class="x" data-close aria-label="Close">✕</button></div>
+ <div id="pickList" style="display:flex;flex-direction:column;gap:8px"></div>
+</div></div>
+
+<!-- ADD / CHANGE MEDICINE -->
+<div class="page" id="p-form"><div class="in">
+ <div class="top"><p class="t" id="formT"></p><button class="x" data-close aria-label="Close">✕</button></div>
+ <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:8px">
+  <div><label class="lb" for="fName" data-t="name"></label><input type="text" id="fName" autocomplete="off" placeholder="Metformin"></div>
+  <div><label class="lb" for="fStr" data-t="strength"></label><input type="text" id="fStr" autocomplete="off" placeholder="500 mg"></div>
+ </div>
+ <div><label class="lb" data-t="qty"></label><div class="pills g4" id="fQty"><button class="pill" data-v="½">½</button><button class="pill" data-v="1">1</button><button class="pill" data-v="2">2</button><button class="pill" data-v="3">3</button></div></div>
+ <div><label class="lb"><span data-t="whichDays"></span><button class="chip" id="fEvery" data-t="everyDay"></button></label><div class="days" id="fDays"></div></div>
+ <div><label class="lb" data-t="whichMeals"></label><div class="pills g3" id="fMeals"></div></div>
+ <div class="pills g2" id="fBA"><button class="pill" data-v="before" data-t="before"></button><button class="pill" data-v="after" data-t="after"></button></div>
+ <div class="sum" id="fSum" aria-live="polite"></div>
+ <button class="btn" id="fSave"></button>
+</div></div>
+
+<!-- STOP MEDICINE -->
+<div class="page" id="p-stop"><div class="in">
+ <div class="top"><p class="t" data-t="stopMed"></p><button class="x" data-close aria-label="Close">✕</button></div>
+ <div class="card"><span class="ic">■</span><span class="grow b" id="stName"></span></div>
+ <label class="lb" data-t="why"></label>
+ <div class="pills g2" id="stWhy"><button class="pill" data-v="doctor" data-t="wDoc"></button><button class="pill" data-v="finished" data-t="wFin"></button><button class="pill" data-v="side" data-t="wSide"></button><button class="pill" data-v="other" data-t="wOther"></button></div>
+ <div class="banner" id="stWarn" hidden data-t="sideWarn"></div>
+ <p class="s" data-t="stopNote"></p>
+ <button class="btn r" id="stGo" data-t="stopNow" disabled></button>
+</div></div>
+
+<!-- HISTORY -->
+<div class="page" id="p-hist"><div class="in">
+ <div class="top"><p class="t" data-t="history"></p><button class="x" data-close aria-label="Close">✕</button></div>
+ <div id="histList"></div>
+</div></div>
+
+<!-- ALARM -->
+<div class="page" id="alarm" role="alertdialog" aria-labelledby="alT"><div class="in">
+ <svg class="bell" viewBox="0 0 64 64" aria-hidden="true"><path d="M32 6c-11 0-18 8-18 19v13l-6 8h48l-6-8V25C50 14 43 6 32 6z" fill="#f59e0b"/><circle cx="32" cy="52" r="6" fill="#c2410c"/></svg>
+ <p class="clock" id="alClock"></p>
+ <p class="t" id="alT" style="text-align:center" data-t="alarmT"></p>
+ <p class="s" id="alWhen" style="text-align:center;font-size:17px;font-weight:700;color:var(--or)"></p>
+ <div id="alList" style="display:flex;flex-direction:column;gap:8px"></div>
+ <button class="btn okb" id="alTaken" data-t="taken" style="margin-top:auto;font-size:20px;min-height:64px"></button>
+ <button class="btn g" id="alSnooze" data-t="snooze"></button>
+</div></div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script type="module">
+import { sb, session } from './sb.js';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+// ---------- words ----------
+const T={en:{
+ tCal:'Calendar',tMeds:'Medicines',tUpd:'Update',tFam:'Family',tMe:'Profile',history:'History',today:'Today',
+ b:'Breakfast',l:'Lunch',d:'Dinner',before:'Before meal',after:'After meal',
+ days:['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],dd:['Mon','Tue','Wed','Thu','Fri','Sat','Sun'],
+ myMeds:'My medicines',newMed:'New medicine',newMedS:'Add a medicine from your doctor',chgDose:'Change dose',chgDoseS:'Different amount, days or meals',
+ stopMed:'Stop medicine',stopMedS:'Doctor stopped it, or it is finished',stopped:'Stopped',updT:'Update my medicines',
+ noMeds:'No medicines yet.',noMeal:m=>'No medicine with '+m.toLowerCase()+'.',addFirst:'Add your first medicine',
+ name:'Name',strength:'Strength',qty:'How many per dose?',whichDays:'Which days?',everyDay:'Every day',whichMeals:'Take with which meals?',
+ still:a=>'Still to choose: '+a.join(', ')+'.',mDays:'the days',mMeal:'a meal',mBA:'before or after',mName:'the name',
+ remAt:'Reminders: ',save:'Save medicine',saveChg:'Save changes',chgT:'Change dose',addT:'New medicine',
+ pickChg:'Which medicine to change?',pickStop:'Which medicine to stop?',why:'Why?',wDoc:'Doctor said stop',wFin:'Finished',wSide:'Side effects',wOther:'Other',
+ sideWarn:'Side effects? Tell your doctor too.',stopNote:'It stays in History. Reminders stop from today.',stopNow:'Stop this medicine',
+ saved:'Saved.',addedToast:'Added. Reminders start from the next meal.',chgToast:'Changes saved.',stopToast:'Stopped. Saved in History.',
+ tablet:q=>q+' tablet'+(q==='1'||q==='½'?'':'s'),every:'every day',
+ missed:'Missed',taken:"I've taken it",snooze:'Remind me in 10 minutes',alarmT:'Time for your medicine',
+ future:'This day has not come yet.',tapHint:'Tap a medicine to tick it when you have taken it.',
+ hStart:'Started',hStop:'Stopped',hNone:'Nothing yet.',
+ myFamily:'My family',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
+ shareMsg:(n,c,u)=>n+' invites you to Sehati, to help with medicine reminders.\nOpen '+u+' , choose "Someone in my family", and enter the code: '+c,
+ famSee:'What can family see?',acc1:'Alerts only',acc2:'Alerts + last 7 days',acc3:'Alerts + full history',contacts:'Contacts',
+ joinH:'Look after someone',joinS:"Enter the invite code from their Sehati app.",join:'Join',noCode:'Code not found.',joinedT:n=>'Linked to '+n+'.',
+ linked:'Linked · app',remove:'Remove',confirmRemove:n=>'Remove '+n+'? They will stop seeing your doses.',
+ todayOf:(a,b)=>'Today: '+a+' of '+b+' taken',allGood:'All doses taken so far.',missedAt:'missed',
+ language:'Language',mealTimes:'My meal times',from:'from',to:'to',saveMeals:'Save meal times',mealBad:'End must be at least 30 min after start.',
+ alarmSound:'Alarm sound',tones:{chime:'Gentle chime',gamelan:'Gamelan',birds:'Morning birds',bell:'Classic alarm bell'},vibrate:'Vibrate too',
+ notifH:'Notifications',notifOn:'Turn on notifications',nGranted:'Notifications are on.',nDenied:'Notifications are blocked. Allow them in the browser settings.',nDefault:'Notifications are off.',nNone:'This browser has no notifications.',
+ testAlarm:'Test the alarm',openNote:'Reminders ring while Sehati is open on this phone. Keep it open, or add it to the home screen.',
+ docClinic:'Doctor & clinic',actChk:'Activities & check-ups',years:a=>a+' years',
+ wipe:'Delete all my data',wipeQ:'Delete your profile, medicines and history from Sehati? This cannot be undone.',
+ tapSound:'Tap anywhere once so alarms can make sound.',offline:'No connection. Changes are not saved.',
+ aw:['Morning','Afternoon','Evening'],min:'min',
+ bootFail:'Could not connect: ',
+},id:{
+ tCal:'Kalender',tMeds:'Obat',tUpd:'Ubah',tFam:'Keluarga',tMe:'Profil',history:'Riwayat',today:'Hari ini',
+ b:'Sarapan',l:'Makan siang',d:'Makan malam',before:'Sebelum makan',after:'Sesudah makan',
+ days:['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu','Minggu'],dd:['Sen','Sel','Rab','Kam','Jum','Sab','Min'],
+ myMeds:'Obat saya',newMed:'Obat baru',newMedS:'Tambah obat dari dokter',chgDose:'Ubah dosis',chgDoseS:'Jumlah, hari atau waktu makan lain',
+ stopMed:'Hentikan obat',stopMedS:'Dihentikan dokter, atau sudah habis',stopped:'Dihentikan',updT:'Ubah obat saya',
+ noMeds:'Belum ada obat.',noMeal:m=>'Tidak ada obat saat '+m.toLowerCase()+'.',addFirst:'Tambah obat pertama',
+ name:'Nama',strength:'Kekuatan',qty:'Berapa per minum?',whichDays:'Hari apa saja?',everyDay:'Setiap hari',whichMeals:'Diminum saat makan apa?',
+ still:a=>'Belum dipilih: '+a.join(', ')+'.',mDays:'hari',mMeal:'waktu makan',mBA:'sebelum atau sesudah',mName:'nama',
+ remAt:'Pengingat: ',save:'Simpan obat',saveChg:'Simpan perubahan',chgT:'Ubah dosis',addT:'Obat baru',
+ pickChg:'Obat mana yang diubah?',pickStop:'Obat mana yang dihentikan?',why:'Kenapa?',wDoc:'Disuruh dokter',wFin:'Sudah habis',wSide:'Efek samping',wOther:'Lainnya',
+ sideWarn:'Ada efek samping? Beri tahu dokter juga.',stopNote:'Tetap tersimpan di Riwayat. Pengingat berhenti mulai hari ini.',stopNow:'Hentikan obat ini',
+ saved:'Tersimpan.',addedToast:'Ditambahkan. Pengingat mulai di waktu makan berikutnya.',chgToast:'Perubahan disimpan.',stopToast:'Dihentikan. Tersimpan di Riwayat.',
+ tablet:q=>q+' tablet',every:'setiap hari',
+ missed:'Terlewat',taken:'Sudah saya minum',snooze:'Ingatkan 10 menit lagi',alarmT:'Waktunya minum obat',
+ future:'Hari ini belum tiba.',tapHint:'Ketuk obat untuk mencentang setelah diminum.',
+ hStart:'Mulai',hStop:'Dihentikan',hNone:'Belum ada.',
+ myFamily:'Keluarga saya',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
+ shareMsg:(n,c,u)=>n+' mengundang Anda ke Sehati untuk membantu pengingat obat.\nBuka '+u+' , pilih "Anggota keluarga saya", lalu masukkan kode: '+c,
+ famSee:'Apa yang bisa dilihat keluarga?',acc1:'Peringatan saja',acc2:'Peringatan + 7 hari',acc3:'Peringatan + semua riwayat',contacts:'Kontak',
+ joinH:'Menjaga seseorang',joinS:'Masukkan kode undangan dari aplikasi Sehati mereka.',join:'Gabung',noCode:'Kode tidak ditemukan.',joinedT:n=>'Terhubung dengan '+n+'.',
+ linked:'Terhubung · aplikasi',remove:'Hapus',confirmRemove:n=>'Hapus '+n+'? Mereka tidak bisa melihat dosis Anda lagi.',
+ todayOf:(a,b)=>'Hari ini: '+a+' dari '+b+' diminum',allGood:'Semua dosis sudah diminum.',missedAt:'terlewat',
+ language:'Bahasa',mealTimes:'Jam makan saya',from:'dari',to:'sampai',saveMeals:'Simpan jam makan',mealBad:'Jam selesai minimal 30 menit setelah mulai.',
+ alarmSound:'Suara alarm',tones:{chime:'Lonceng lembut',gamelan:'Gamelan',birds:'Kicau burung pagi',bell:'Bel alarm klasik'},vibrate:'Getar juga',
+ notifH:'Notifikasi',notifOn:'Nyalakan notifikasi',nGranted:'Notifikasi menyala.',nDenied:'Notifikasi diblokir. Izinkan di pengaturan browser.',nDefault:'Notifikasi mati.',nNone:'Browser ini tidak punya notifikasi.',
+ testAlarm:'Coba alarm',openNote:'Pengingat berbunyi selama Sehati terbuka di ponsel ini. Biarkan terbuka, atau tambahkan ke layar utama.',
+ docClinic:'Dokter & klinik',actChk:'Aktivitas & kontrol',years:a=>a+' tahun',
+ wipe:'Hapus semua data saya',wipeQ:'Hapus profil, obat dan riwayat Anda dari Sehati? Tidak bisa dibatalkan.',
+ tapSound:'Ketuk layar sekali agar alarm bisa berbunyi.',offline:'Tidak ada koneksi. Perubahan tidak tersimpan.',
+ aw:['Pagi','Siang','Malam'],min:'mnt',
+ bootFail:'Tidak bisa terhubung: ',
+}};
+let lang=/^id/i.test(navigator.language)?'id':'en';
+const t=k=>T[lang][k];
+const loc=()=>lang==='id'?'id-ID':'en-GB';
+
+// ---------- time helpers ----------
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=parse(s);d.setDate(d.getDate()+n);return ymd(d)};
+const wd=s=>(parse(s).getDay()+6)%7; // 0 = Monday
+const tmin=v=>{const [h,m]=v.split(':').map(Number);return h*60+m};
+const tstr=n=>pad(Math.floor(n/60)%24)+':'+pad(n%60);
+const today=()=>ymd(new Date());
+const nowMin=()=>{const d=new Date();return d.getHours()*60+d.getMinutes()};
+const MEALS=['b','l','d'],DAYC=['#0f766e','#047857','#0e7490','#155e75','#3f6212','#c2410c','#b45309'];
+
+// ---------- data ----------
+let ME=null,P=null,MEDS=[],DOSES=[],LINKS=[],FOLLOW=[];
+const activeOn=(m,day)=>m.start_date<=day&&(!m.stopped_at||day<m.stopped_at);
+// one entry per medicine per meal on a day: reminder at meal start (before) or 20 min after (after)
+function itemsFor(meds,meals,day){const out=[];
+ meds.filter(m=>activeOn(m,day)&&m.days.includes(wd(day))).forEach(m=>m.meals.forEach(k=>{const s=meals[k][0];out.push({m,k,time:m.timing==='after'?tstr(tmin(s)+20):s})}));
+ return out.sort((a,b)=>tmin(a.time)-tmin(b.time))}
+const doseOf=(doses,it,day)=>doses.find(d=>d.medicine_id===it.m.id&&d.day===day&&d.meal===it.k);
+function isMissed(it,day,doses,after){if(doseOf(doses,it,day))return false;const td=today();return day<td||(day===td&&nowMin()>tmin(it.time)+after)}
+
+async function q(p){const r=await p;if(r.error){toast(navigator.onLine?r.error.message:t('offline'));throw r.error}return r.data}
+async function loadMine(){
+ [MEDS,DOSES,LINKS]=await Promise.all([
+  q(sb.from('medicines').select('*').eq('user_id',ME).order('created_at')),
+  q(sb.from('doses').select('*').eq('user_id',ME).gte('day',addDays(today(),-90))),
+  q(sb.from('family_links').select('*').eq('patient_id',ME))])}
+async function loadFollow(){
+ const L=await q(sb.from('family_links').select('patient_id').eq('relative_id',ME));
+ FOLLOW=await Promise.all(L.map(async l=>{const id=l.patient_id;
+  const [p,m,d]=await Promise.all([q(sb.from('profiles').select('id,name,photo,meals,notify_after').eq('id',id).maybeSingle()),
+   q(sb.from('medicines').select('*').eq('user_id',id)),q(sb.from('doses').select('*').eq('user_id',id).gte('day',addDays(today(),-7)))]);
+  return {id,p,meds:m,doses:d}})).then(a=>a.filter(f=>f.p))}
+
+// ---------- ui helpers ----------
+let toastT;function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('on'),2600)}
+const pressed=(el,on)=>el.setAttribute('aria-pressed',!!on);
+function avatar(p){return p&&p.photo?'<img src="'+esc(p.photo)+'" alt="">':esc(((p&&p.name)||'?').trim()[0]||'?').toUpperCase()}
+function medLine(m){const ds=m.days.length===7?t('every'):m.days.map(i=>t('dd')[i]).join(', ');
+ return t('tablet')(m.qty)+' · '+(m.timing==='after'?t('after'):t('before')).toLowerCase()+' · '+m.meals.map(k=>t(k).toLowerCase()).join(', ')+' · '+ds}
+const medName=m=>m.name+(m.strength?' '+m.strength:'');
+function applyWords(){document.documentElement.lang=lang;$$('[data-t]').forEach(e=>{const v=t(e.dataset.t);if(typeof v==='string')e.textContent=v})}
+
+// ---------- navigation ----------
+let tab='cal';
+function show(name){tab=name;$$('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+name));$$('.tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===name));render()}
+function open(id){$$('.page.on:not(#alarm)').forEach(p=>p.classList.remove('on'));$('#'+id).classList.add('on')}
+function closeAll(){$$('.page.on:not(#alarm)').forEach(p=>p.classList.remove('on'));render()}
+$$('.tabs [data-tab]').forEach(b=>b.onclick=()=>show(b.dataset.tab));
+$$('[data-close]').forEach(b=>b.onclick=closeAll);
+document.addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(!g)return;const v=g.dataset.go;
+ if(v==='upd')open('p-upd');else if(v==='add')openForm(null);else if(v==='pickChg')openPick('chg');else if(v==='pickStop')openPick('stop')});
+
+// ---------- calendar ----------
+let sel=today(),calStart=null,mealTab=null;
+const monday=s=>addDays(s,-wd(s));
+function defaultMeal(day){const its=itemsFor(MEDS,P.meals,day);const n=nowMin();
+ let k=n<tmin(P.meals.l[0])?'b':n<tmin(P.meals.d[0])?'l':'d';if(day!==today())k='b';
+ if(!its.some(i=>i.k===k)){const f=MEALS.find(m=>its.some(i=>i.k===m));if(f)k=f}return k}
+function renderCal(){
+ if(!calStart)calStart=monday(today());
+ const td=today();
+ $('#calTitle').textContent=parse(addDays(calStart,6)).toLocaleDateString(loc(),{month:'long',year:'numeric'});
+ let h=t('dd').map((d,i)=>'<b style="color:'+DAYC[i]+'">'+d+'</b>').join('');
+ for(let i=0;i<14;i++){const d=addDays(calStart,i),its=itemsFor(MEDS,P.meals,d);let dot='';
+  if(its.length&&d<=td){const miss=its.some(it=>isMissed(it,d,DOSES,P.notify_after));const all=its.every(it=>doseOf(DOSES,it,d));dot=miss?'or':all?'ok':''}
+  h+='<button data-day="'+d+'" class="'+(d===td?'tod':'')+'" aria-pressed="'+(d===sel)+'" aria-label="'+esc(parse(d).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}))+'">'+parse(d).getDate()+'<i class="'+dot+'"></i></button>'}
+ $('#cal').innerHTML=h;
+ const lbl=parse(sel).toLocaleDateString(loc(),{day:'numeric',month:'long'});
+ $('#dayh').textContent=sel===td?t('today')+', '+lbl:parse(sel).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
+ const its=itemsFor(MEDS,P.meals,sel);if(!mealTab)mealTab=defaultMeal(sel);
+ $('#mtabs').innerHTML=MEALS.map(k=>{const m=its.filter(i=>i.k===k),dn=m.filter(i=>doseOf(DOSES,i,sel)).length;
+  return '<button role="tab" data-meal="'+k+'" aria-selected="'+(k===mealTab)+'" class="'+(m.length&&dn===m.length?'all':'')+'">'+esc(t(k))+'<small>'+P.meals[k][0]+(m.length?' · '+dn+'/'+m.length:'')+'</small></button>'}).join('');
+ const list=its.filter(i=>i.k===mealTab);
+ if(!MEDS.some(m=>!m.stopped_at))$('#doses').innerHTML='<div class="empty">'+esc(t('noMeds'))+'</div><button class="btn" data-go="add">'+esc(t('addFirst'))+'</button>';
+ else if(!list.length)$('#doses').innerHTML='<div class="empty">'+esc(t('noMeal')(t(mealTab)))+'</div>';
+ else $('#doses').innerHTML=list.map((it,i)=>{const d=doseOf(DOSES,it,sel),miss=isMissed(it,sel,DOSES,P.notify_after);
+  return '<button class="dose'+(d?' done':'')+(miss?' miss':'')+'" data-i="'+i+'"><span class="box">'+(d?'✓':'')+'</span><span class="grow"><span class="nm">'+esc(medName(it.m))+'</span><br><span class="ins">'+esc(t('tablet')(it.m.qty)+' · '+(it.m.timing==='after'?t('after'):t('before')).toLowerCase())+'</span></span><span class="tm">'+(d?esc(new Date(d.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})):it.time)+(miss?'<small>'+esc(t('missed'))+'</small>':'')+'</span></button>'}).join('');
+ $('#calNote').textContent=list.length?t('tapHint'):'';
+ $$('#doses .dose').forEach(b=>b.onclick=()=>toggleDose(list[+b.dataset.i]))}
+$('#cal').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;sel=b.dataset.day;mealTab=defaultMeal(sel);renderCal()};
+$('#calPrev').onclick=()=>{calStart=addDays(calStart,-14);renderCal()};
+$('#calNext').onclick=()=>{calStart=addDays(calStart,14);renderCal()};
+$('#mtabs').onclick=e=>{const b=e.target.closest('[data-meal]');if(b){mealTab=b.dataset.meal;renderCal()}};
+async function toggleDose(it){if(sel>today()){toast(t('future'));return}
+ const d=doseOf(DOSES,it,sel);
+ if(d){await q(sb.from('doses').delete().eq('id',d.id));DOSES=DOSES.filter(x=>x!==d)}
+ else{const r=await q(sb.from('doses').upsert({medicine_id:it.m.id,day:sel,meal:it.k,status:'taken'},{onConflict:'medicine_id,day,meal'}).select().single());DOSES.push(r)}
+ renderCal()}
+async function markTaken(list,day){if(!list.length)return;
+ const rows=await q(sb.from('doses').upsert(list.map(it=>({medicine_id:it.m.id,day,meal:it.k,status:'taken'})),{onConflict:'medicine_id,day,meal'}).select());
+ DOSES=DOSES.filter(x=>!rows.some(r=>r.id===x.id)).concat(rows);render()}
+
+// ---------- history ----------
+$('#histBtn').onclick=()=>{renderHist();open('p-hist')};
+function renderHist(){const td=today();let h='';
+ for(let i=0;i<30;i++){const d=addDays(td,-i);const its=itemsFor(MEDS,P.meals,d);let rows='';
+  its.forEach(it=>{const x=doseOf(DOSES,it,d),miss=isMissed(it,d,DOSES,P.notify_after);if(!x&&!miss)return;
+   rows+='<div class="hrow"><span class="w" style="color:'+(x?'var(--ok)':'var(--or)')+'">'+(x?'✓':'✕')+'</span><span class="grow"><b>'+esc(medName(it.m))+'</b><br><span class="s">'+esc(t(it.k)+' · '+(x?new Date(x.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}):t('missed')))+'</span></span></div>'});
+  MEDS.forEach(m=>{if(m.stopped_at===d)rows+='<div class="hrow"><span class="w" style="color:#b91c1c">■</span><span class="grow"><b>'+esc(t('hStop')+': '+medName(m))+'</b><br><span class="s">'+esc(t({doctor:'wDoc',finished:'wFin',side:'wSide',other:'wOther'}[m.stop_reason]||'wOther'))+'</span></span></div>';
+   if(m.start_date===d)rows+='<div class="hrow"><span class="w" style="color:var(--tl)">+</span><span class="grow"><b>'+esc(t('hStart')+': '+medName(m))+'</b></span></div>'});
+  if(rows)h+='<p class="hday">'+esc(i?parse(d).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'}):t('today'))+'</p>'+rows}
+ $('#histList').innerHTML=h||'<div class="empty">'+esc(t('hNone'))+'</div>'}
+
+// ---------- medicines ----------
+function renderMeds(){const act=MEDS.filter(m=>!m.stopped_at),st=MEDS.filter(m=>m.stopped_at);
+ $('#medList').innerHTML=act.length?act.map(m=>'<button class="card" data-id="'+m.id+'"><span class="ic">💊</span><span class="grow"><b>'+esc(medName(m))+'</b><br><span class="s">'+esc(medLine(m))+'</span></span>›</button>').join(''):'<div class="empty">'+esc(t('noMeds'))+'</div>';
+ $$('#medList [data-id]').forEach(b=>b.onclick=()=>openForm(MEDS.find(m=>m.id===b.dataset.id)));
+ $('#stopH').hidden=!st.length;
+ $('#stopList').innerHTML=st.map(m=>'<div class="card" style="opacity:.75"><span class="ic">■</span><span class="grow"><b>'+esc(medName(m))+'</b><br><span class="s">'+esc(t('hStop')+' '+parse(m.stopped_at).toLocaleDateString(loc(),{day:'numeric',month:'short',year:'numeric'}))+'</span></span></div>').join('')}
+
+let pickMode=null;
+function openPick(mode){pickMode=mode;const act=MEDS.filter(m=>!m.stopped_at);$('#pickT').textContent=t(mode==='chg'?'pickChg':'pickStop');
+ $('#pickList').innerHTML=act.length?act.map(m=>'<button class="card" data-id="'+m.id+'"><span class="ic">💊</span><span class="grow"><b>'+esc(medName(m))+'</b><br><span class="s">'+esc(medLine(m))+'</span></span>›</button>').join(''):'<div class="empty">'+esc(t('noMeds'))+'</div>';
+ $$('#pickList [data-id]').forEach(b=>b.onclick=()=>{const m=MEDS.find(x=>x.id===b.dataset.id);pickMode==='chg'?openForm(m):openStop(m)});open('p-pick')}
+
+// add / change form: nothing is pre-selected except quantity 1
+let F=null;
+function openForm(m){F={id:m?m.id:null,qty:m?m.qty:'1',days:m?m.days.slice():[],meals:m?m.meals.slice():[],timing:m?m.timing:null};
+ $('#formT').textContent=t(m?'chgT':'addT');$('#fSave').textContent=t(m?'saveChg':'save');
+ $('#fName').value=m?m.name:'';$('#fStr').value=m?m.strength:'';$('#fName').readOnly=!!m;
+ $('#fDays').innerHTML=t('days').map((d,i)=>'<button class="day" data-d="'+i+'" style="--c:'+DAYC[i]+(i===6?';grid-column:span 3':'')+'">'+d+'</button>').join('');
+ $('#fMeals').innerHTML=MEALS.map(k=>'<button class="pill" data-k="'+k+'">'+esc(t(k))+'</button>').join('');
+ renderForm();open('p-form');if(!m)setTimeout(()=>$('#fName').focus(),50)}
+function renderForm(){
+ $$('#fQty .pill').forEach(b=>pressed(b,b.dataset.v===F.qty));
+ $$('#fDays .day').forEach(b=>pressed(b,F.days.includes(+b.dataset.d)));
+ $$('#fMeals .pill').forEach(b=>pressed(b,F.meals.includes(b.dataset.k)));
+ $$('#fBA .pill').forEach(b=>pressed(b,b.dataset.v===F.timing));
+ const miss=[!$('#fName').value.trim()&&t('mName'),!F.days.length&&t('mDays'),!F.meals.length&&t('mMeal'),!F.timing&&t('mBA')].filter(Boolean);
+ $('#fSave').disabled=!!miss.length;$('#fSum').classList.toggle('miss',!!miss.length);
+ $('#fSum').textContent=miss.length?t('still')(miss):t('remAt')+MEALS.filter(k=>F.meals.includes(k)).map(k=>{const s=P.meals[k][0];return t(k)+' '+(F.timing==='after'?tstr(tmin(s)+20):s)}).join(' · ')}
+$('#fQty').onclick=e=>{const b=e.target.closest('.pill');if(b){F.qty=b.dataset.v;renderForm()}};
+$('#fDays').onclick=e=>{const b=e.target.closest('.day');if(!b)return;const d=+b.dataset.d,i=F.days.indexOf(d);i<0?F.days.push(d):F.days.splice(i,1);F.days.sort();renderForm()};
+$('#fEvery').onclick=()=>{F.days=F.days.length===7?[]:[0,1,2,3,4,5,6];renderForm()};
+$('#fMeals').onclick=e=>{const b=e.target.closest('.pill');if(!b)return;const k=b.dataset.k,i=F.meals.indexOf(k);i<0?F.meals.push(k):F.meals.splice(i,1);renderForm()};
+$('#fBA').onclick=e=>{const b=e.target.closest('.pill');if(b){F.timing=b.dataset.v;renderForm()}};
+$('#fName').oninput=renderForm;
+$('#fSave').onclick=async()=>{$('#fSave').disabled=true;
+ const row={name:$('#fName').value.trim(),strength:$('#fStr').value.trim(),qty:F.qty,days:F.days,meals:MEALS.filter(k=>F.meals.includes(k)),timing:F.timing};
+ try{if(F.id){const r=await q(sb.from('medicines').update(row).eq('id',F.id).select().single());MEDS=MEDS.map(m=>m.id===r.id?r:m);toast(t('chgToast'))}
+  else{const r=await q(sb.from('medicines').insert(row).select().single());MEDS.push(r);toast(t('addedToast'))}
+  closeAll();show('meds')}catch(e){renderForm()}};
+
+// stop
+let STOP=null,why=null;
+function openStop(m){STOP=m;why=null;$('#stName').textContent=medName(m);upStop();open('p-stop')}
+function upStop(){$$('#stWhy .pill').forEach(b=>pressed(b,b.dataset.v===why));$('#stWarn').hidden=why!=='side';$('#stGo').disabled=!why}
+$('#stWhy').onclick=e=>{const b=e.target.closest('.pill');if(b){why=b.dataset.v;upStop()}};
+$('#stGo').onclick=async()=>{$('#stGo').disabled=true;
+ try{const r=await q(sb.from('medicines').update({stopped_at:today(),stop_reason:why}).eq('id',STOP.id).select().single());MEDS=MEDS.map(m=>m.id===r.id?r:m);toast(t('stopToast'));closeAll();show('meds')}catch(e){upStop()}};
+
+// ---------- family ----------
+function renderFam(){
+ // people I look after
+ $('#follow').innerHTML=FOLLOW.map(f=>{const td=today(),its=itemsFor(f.meds,f.p.meals,td),dn=its.filter(i=>doseOf(f.doses,i,td)),ms=its.filter(i=>isMissed(i,td,f.doses,f.p.notify_after));
+  return '<div class="card col'+(ms.length?'" style="border:2px solid var(--or)':'')+'"><div style="display:flex;gap:12px;align-items:center"><span class="ic">'+avatar(f.p)+'</span><span class="grow"><b style="font-size:18px">'+esc(f.p.name)+'</b><br><span class="s">'+esc(t('todayOf')(dn.length,its.length))+'</span></span></div>'+
+   its.map(i=>{const x=doseOf(f.doses,i,td),m=isMissed(i,td,f.doses,f.p.notify_after);return '<div class="hrow" style="border:0;padding:2px 0"><span class="w" style="color:'+(x?'var(--ok)':m?'var(--or)':'var(--sub)')+'">'+(x?'✓':m?'✕':'·')+'</span><span class="grow">'+esc(medName(i.m))+' <span class="s">· '+esc(t(i.k))+' '+i.time+'</span></span>'+(m?'<span class="tag or">'+esc(t('missed'))+'</span>':'')+'</div>'}).join('')+'</div>'}).join('');
+ // my code + linked family
+ $('#myCode').textContent=P.invite_code||'—';
+ $('#links').innerHTML=LINKS.map(l=>'<div class="card"><span class="ic">'+esc((l.relative_name||'?')[0].toUpperCase())+'</span><span class="grow"><b>'+esc(l.relative_name)+'</b></span><span class="tag">'+esc(t('linked'))+'</span><button class="x" data-rm="'+l.relative_id+'" aria-label="'+esc(t('remove')+' '+l.relative_name)+'">✕</button></div>').join('');
+ $$('#links [data-rm]').forEach(b=>b.onclick=async()=>{const l=LINKS.find(x=>x.relative_id===b.dataset.rm);if(!confirm(t('confirmRemove')(l.relative_name)))return;
+  await q(sb.from('family_links').delete().eq('patient_id',ME).eq('relative_id',l.relative_id));LINKS=LINKS.filter(x=>x!==l);renderFam()});
+ $$('#access .pill').forEach(b=>pressed(b,b.dataset.acc===P.family_access));
+ const rel={r_wife:['Wife','Istri'],r_husband:['Husband','Suami'],r_son:['Son','Anak laki-laki'],r_daughter:['Daughter','Anak perempuan']};
+ $('#contactsH').hidden=!P.relatives.length;
+ $('#contacts').innerHTML=P.relatives.map(r=>{const wa=String(r.p||'').replace(/\D/g,'').replace(/^0/,'62');const rr=rel[r.r]?rel[r.r][lang==='id'?1:0]:'';
+  return '<div class="card"><span class="ic">'+esc((r.n||'?')[0].toUpperCase())+'</span><span class="grow"><b>'+esc(r.n)+'</b>'+(rr?' <span class="s">· '+esc(rr)+'</span>':'')+'<br><span class="s">'+esc(r.p)+'</span></span>'+(wa?'<a class="tag ok" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div>'}).join('')}
+$('#access').onclick=async e=>{const b=e.target.closest('.pill');if(!b)return;const v=b.dataset.acc;await q(sb.from('profiles').update({family_access:v}).eq('id',ME));P.family_access=v;renderFam();toast(t('saved'))};
+const appUrl=()=>location.origin+location.pathname.replace(/[^/]*$/,'');
+$('#share').onclick=async()=>{const msg=t('shareMsg')(P.name||'Sehati',P.invite_code,appUrl());
+ if(navigator.share){try{await navigator.share({text:msg});return}catch(e){if(e.name==='AbortError')return}}
+ window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank','noopener')};
+$('#joinBtn').onclick=async()=>{const code=$('#joinCode').value.trim();if(!code)return;$('#joinBtn').disabled=true;
+ try{const n=await q(sb.rpc('join_family',{code,my_name:P.name}));if(!n){toast(t('noCode'));return}toast(t('joinedT')(n));$('#joinCode').value='';await loadFollow();renderFam()}
+ catch(e){}finally{$('#joinBtn').disabled=false}};
+
+// ---------- profile ----------
+function age(b){if(!b)return null;const x=parse(b),n=new Date();let a=n.getFullYear()-x.getFullYear();if(n.getMonth()<x.getMonth()||(n.getMonth()===x.getMonth()&&n.getDate()<x.getDate()))a--;return a}
+function renderMe(){
+ $('#meAv').innerHTML=avatar(P);$('#meName').textContent=P.name;
+ const a=age(P.birthdate);$('#meSub').textContent=[a!=null&&t('years')(a),lang==='id'?'Bahasa Indonesia':'English'].filter(Boolean).join(' · ');
+ $$('[data-lang]').forEach(b=>pressed(b,b.dataset.lang===lang));
+ $('#mealEdit').innerHTML=MEALS.map(k=>'<div class="mrow" data-k="'+k+'"><b>'+esc(t(k))+'</b><input type="time" data-w="0" value="'+P.meals[k][0]+'" aria-label="'+esc(t(k)+' '+t('from'))+'"><input type="time" data-w="1" value="'+P.meals[k][1]+'" aria-label="'+esc(t(k)+' '+t('to'))+'"></div>').join('');
+ $('#tones').innerHTML=Object.keys(TONES).map(k=>'<div class="tone"><button class="pick" role="radio" data-tone="'+k+'" aria-checked="'+(P.tone===k)+'">'+esc(t('tones')[k])+'</button><button class="play" data-play="'+k+'" aria-label="▶ '+esc(t('tones')[k])+'">▶</button></div>').join('');
+ $('#vib').checked=P.vibrate;
+ renderNotif();
+ $('#docH').hidden=!(P.doctors.length||P.clinic.name);
+ $('#docs').innerHTML=P.doctors.map(d=>{const wa=String(d.p||'').replace(/\D/g,'').replace(/^0/,'62');return '<div class="card"><span class="ic">✚</span><span class="grow"><b>'+esc(d.n)+'</b><br><span class="s">'+esc(d.sp)+'</span></span>'+(wa?'<a class="tag ok" href="https://wa.me/'+wa+'" target="_blank" rel="noopener">WhatsApp</a>':'')+'</div>'}).join('')+
+  (P.clinic.name?'<div class="card"><span class="ic">⌂</span><span class="grow"><b>'+esc(P.clinic.name)+'</b><br><span class="s">'+esc(P.clinic.addr||'')+'</span></span>'+(P.clinic.addr?'<a class="tag" href="https://maps.google.com/?q='+encodeURIComponent(P.clinic.addr)+'" target="_blank" rel="noopener">Maps</a>':'')+'</div>':'');
+ const acts=P.activities.map(a=>(a.label||a.n||'')+' · '+t('aw')[a.w]+' · '+a.m+' '+t('min'));
+ const chks=P.checkups.map(c=>(c.label||c.n||'')+' · '+c.d.map(i=>t('dd')[i]).join(', ')+' · '+c.tm);
+ $('#actH').hidden=!(acts.length||chks.length);
+ $('#acts').innerHTML=acts.concat(chks).map(x=>'<div class="card"><span class="grow">'+esc(x)+'</span></div>').join('')}
+$$('[data-lang]').forEach(b=>b.onclick=async()=>{lang=b.dataset.lang;applyWords();render();await q(sb.from('profiles').update({lang}).eq('id',ME));P.lang=lang});
+$('#mealSave').onclick=async()=>{const m={};let bad=false;
+ $$('#mealEdit .mrow').forEach(r=>{const a=r.querySelector('[data-w="0"]').value,b=r.querySelector('[data-w="1"]').value;if(!a||!b||tmin(b)<tmin(a)+30)bad=true;m[r.dataset.k]=[a,b]});
+ if(bad){toast(t('mealBad'));return}await q(sb.from('profiles').update({meals:m}).eq('id',ME));P.meals=m;toast(t('saved'));render()};
+$('#tones').onclick=async e=>{const p=e.target.closest('[data-play]');if(p){preview(p.dataset.play,p);return}
+ const k=e.target.closest('[data-tone]');if(!k)return;P.tone=k.dataset.tone;renderMe();await q(sb.from('profiles').update({tone:P.tone}).eq('id',ME))};
+$('#vib').onchange=async()=>{P.vibrate=$('#vib').checked;await q(sb.from('profiles').update({vibrate:P.vibrate}).eq('id',ME))};
+function renderNotif(){const s=!('Notification' in window)?'nNone':{granted:'nGranted',denied:'nDenied'}[Notification.permission]||'nDefault';$('#notifState').textContent=t(s);$('#notifBtn').hidden=s!=='nDefault'}
+$('#notifBtn').onclick=async()=>{await Notification.requestPermission();renderNotif()};
+$('#testAlarm').onclick=()=>{const g=groups(today())[0];ring({key:null,day:today(),k:g?g.k:'b',time:tstr(nowMin()),list:g?g.list:[]})};
+$('#meAv').onclick=()=>$('#photoIn').click();
+$('#photoIn').onchange=()=>{const f=$('#photoIn').files[0];if(!f)return;const im=new Image();im.onload=async()=>{const c=document.createElement('canvas'),z=256,k=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,z,z);URL.revokeObjectURL(im.src);const photo=c.toDataURL('image/jpeg',.8);await q(sb.from('profiles').update({photo}).eq('id',ME));P.photo=photo;renderMe()};im.src=URL.createObjectURL(f);$('#photoIn').value=''};
+$('#wipe').onclick=async()=>{if(!confirm(t('wipeQ')))return;await q(sb.from('profiles').delete().eq('id',ME));localStorage.removeItem('sehati.ready');await sb.auth.signOut();location.replace('onboard.html')};
+
+// ---------- sound (Web Audio, same tones as onboarding) ----------
+let ac=null,master=null,ringStop=null,prevBtn=null;
+const A=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination)}if(ac.state==='suspended')ac.resume();return ac};
+document.addEventListener('pointerdown',()=>A(),{once:false,passive:true});
+function note(out,f,t0,dur,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+Math.min(.08,dur/4));g.gain.exponentialRampToValueAtTime(.0008,t0+dur);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+dur+.05)}
+const TONES={
+ chime:(o,t0)=>[0,.5,1,1.5,2].forEach((d,i)=>note(o,[1047,1319,1568,1319,2093][i],t0+d,1.4,.35)),
+ gamelan:(o,t0)=>[[0,587],[.35,659],[.7,784],[1.05,880],[1.4,784],[1.75,659],[2.1,587],[2.45,523]].forEach(([d,f])=>{note(o,f,t0+d,1.1,.32,'triangle');note(o,f*2.76,t0+d,.4,.06)}),
+ birds:(o,t0)=>[0,.18,.7,.88,1.5,1.68,2.2,2.38].forEach(d=>{const x=ac.createOscillator(),g=ac.createGain();x.frequency.setValueAtTime(2600,t0+d);x.frequency.exponentialRampToValueAtTime(4200,t0+d+.08);x.frequency.exponentialRampToValueAtTime(3000,t0+d+.14);g.gain.setValueAtTime(0,t0+d);g.gain.linearRampToValueAtTime(.18,t0+d+.02);g.gain.exponentialRampToValueAtTime(.001,t0+d+.15);x.connect(g);g.connect(o);x.start(t0+d);x.stop(t0+d+.2)}),
+ bell:(o,t0)=>{for(let i=0;i<24;i++){if(i%8>5)continue;note(o,i%2?1760:1480,t0+i*.11,.1,.22,'square')}}};
+// plays the tone every 3 s, from soft to loud over 20 s, until stopped (max 2 min)
+function playLoop(k,secs){if(!A())return()=>{};stopSound();const g=ac.createGain(),t0=ac.currentTime+.05;g.connect(master);g.gain.setValueAtTime(.02,t0);g.gain.exponentialRampToValueAtTime(1,t0+Math.min(20,secs*.8));
+ let n=0;const next=()=>{TONES[k](g,ac.currentTime+.02);if(navigator.vibrate&&P.vibrate)navigator.vibrate([400,200,400]);n++};next();const iv=setInterval(()=>{if(n*3>=secs){stop();return}next()},3000);
+ const stop=()=>{clearInterval(iv);g.gain.cancelScheduledValues(ac.currentTime);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+.15);setTimeout(()=>g.disconnect(),300);if(navigator.vibrate)navigator.vibrate(0)};ringStop=stop;return stop}
+function stopSound(){if(ringStop){ringStop();ringStop=null}if(prevBtn){prevBtn.textContent='▶';prevBtn=null}}
+function preview(k,btn){if(btn===prevBtn){stopSound();return}playLoop(k,6);prevBtn=btn;btn.textContent='■';setTimeout(()=>{if(prevBtn===btn)stopSound()},6200)}
+
+// ---------- alarms ----------
+// rings while the app is open; a notification is shown too when the page is in the background
+let ringing=null;
+const rkey=(day,k,time)=>'sehati.ring.'+day+'.'+k+'.'+time;
+function groups(day){const g={};itemsFor(MEDS,P.meals,day).forEach(it=>{const id=it.k+'|'+it.time;(g[id]=g[id]||{day,k:it.k,time:it.time,list:[]}).list.push(it)});return Object.values(g)}
+async function notify(title,body,tag){try{if(!('Notification' in window)||Notification.permission!=='granted')return;const r=await navigator.serviceWorker?.getRegistration();if(r)r.showNotification(title,{body,tag,icon:'icon-192.png',badge:'icon-192.png',requireInteraction:true,vibrate:[400,200,400]});else new Notification(title,{body,tag})}catch(e){}}
+function ring(g){ringing=g;const al=$('#alarm');al.classList.add('on');
+ $('#alClock').textContent=g.time;$('#alWhen').textContent=(g.list[0]&&g.list[0].m.timing==='after'?t('after'):t('before'))+' · '+t(g.k);
+ $('#alList').innerHTML=g.list.map(it=>'<div class="card"><span class="ic">💊</span><span class="grow"><b style="font-size:18px">'+esc(medName(it.m))+'</b><br><span class="s">'+esc(t('tablet')(it.m.qty))+'</span></span></div>').join('');
+ playLoop(P.tone,120);
+ if(document.hidden)notify(t('alarmT'),g.list.map(it=>medName(it.m)).join(', ')+' · '+t(g.k),g.key||'test')}
+function endRing(){stopSound();$('#alarm').classList.remove('on');ringing=null}
+$('#alTaken').onclick=async()=>{const g=ringing;endRing();if(!g.key)return;localStorage.setItem(g.key,'done');await markTaken(g.list.filter(it=>!doseOf(DOSES,it,g.day)),g.day)};
+$('#alSnooze').onclick=()=>{const g=ringing;endRing();if(g.key)localStorage.setItem(g.key,String(Date.now()+10*60000))};
+function checkAlarms(){if(!P||ringing)return;const d=today(),n=nowMin();
+ for(const g of groups(d)){const st=tmin(g.time);if(n<st||n>st+120)continue;
+  const open=g.list.filter(it=>!doseOf(DOSES,it,d));if(!open.length)continue;
+  const key=rkey(d,g.k,g.time),v=localStorage.getItem(key);if(v==='done'||(v&&Date.now()<+v))continue;
+  ring({...g,key,list:open});return}
+ // family: missed doses of people I look after
+ FOLLOW.forEach(f=>itemsFor(f.meds,f.p.meals,d).forEach(it=>{if(!isMissed(it,d,f.doses,f.p.notify_after))return;const k='sehati.miss.'+f.id+'.'+d+'.'+it.k+'.'+it.m.id;if(localStorage.getItem(k))return;localStorage.setItem(k,'1');
+  notify(f.p.name+' · '+t('missed'),medName(it.m)+' · '+t(it.k)+' '+it.time,k);toast(f.p.name+': '+medName(it.m)+' '+t('missedAt'))}))}
+
+// ---------- start ----------
+function render(){if(!P)return;applyWords();
+ if(tab==='cal')renderCal();if(tab==='meds')renderMeds();if(tab==='fam')renderFam();if(tab==='me')renderMe()}
+async function boot(){
+ try{const s=await session();ME=s.user.id;
+  P=await q(sb.from('profiles').select('*').eq('id',ME).maybeSingle());
+  if(!P){localStorage.removeItem('sehati.ready');location.replace('onboard.html');return}
+  lang=P.lang||lang;await Promise.all([loadMine(),loadFollow()]);
+ }catch(e){$('#bootMsg').textContent=t('bootFail')+(e.message||e);return}
+ $('#boot').remove();applyWords();
+ const h=location.hash.slice(1);history.replaceState(null,'',location.pathname);
+ show(h==='family'||(P.role==='fam'&&!MEDS.length)?'fam':'cal');if(h==='add')openForm(null);
+ if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+ checkAlarms();setInterval(checkAlarms,15000);
+ // refresh family data every 2 minutes and when the app comes back to the front
+ setInterval(async()=>{if(FOLLOW.length){await loadFollow();if(tab==='fam')renderFam()}},120000);
+ document.addEventListener('visibilitychange',async()=>{if(!document.hidden){await Promise.all([loadMine(),loadFollow()]);render();checkAlarms()}});
+ // midnight: move "today"
+ let lastDay=today();setInterval(()=>{if(today()!==lastDay){lastDay=today();sel=lastDay;calStart=null;mealTab=null;render()}},60000)}
+boot();
+</script>
+</body>
+</html>

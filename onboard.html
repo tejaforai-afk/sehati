@@ -1,0 +1,775 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<title>Sehati</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+body{margin:0;font-family:var(--font-sans,system-ui,sans-serif);background:var(--background,#fff);color:var(--foreground,#171717)}
+.wrap{display:flex;flex-wrap:wrap;gap:24px;align-items:flex-start}
+.note{font-size:12.5px;color:var(--muted-foreground,#666);max-width:300px;line-height:1.5}
+.note b{color:var(--foreground,#171717)}
+/* scoped mockup palette */
+.ph{--ink:#10302c;--sub:#4b635f;--tl:#0f766e;--tlb:#e6f4f1;--line:#d5e3e0;--or:#c2410c;--ok:#15803d;--skin:#f1c7a0;
+ width:300px;height:650px;overflow:hidden;box-sizing:border-box;border-radius:32px;border:9px solid #1f2937;background:#f8fbfa;color:var(--ink);
+ display:flex;flex-direction:column;font-size:14px;position:relative}
+.bar{display:flex;justify-content:space-between;padding:12px 16px 6px;font-size:11.5px;color:var(--sub)}
+.dots{display:flex;gap:4px;padding:0 16px}.dots i{flex:1;height:4px;border-radius:2px;background:var(--line);transition:background .3s}.dots i.on{background:var(--tl)}
+.stage{height:190px;position:relative;flex:none;overflow:hidden}
+.form{flex:1;min-height:0;padding:4px 16px 16px;display:flex;flex-direction:column;gap:9px}
+.t{font-size:19px;font-weight:700;margin:0;line-height:1.25}
+.s{color:var(--sub);font-size:12px;margin:0;line-height:1.4}
+label{font-size:11.5px;font-weight:600;color:var(--sub);display:block;margin-bottom:3px}
+select.inp,input[type=text],input[type=tel],input[type=email],input[type=date]{width:100%;box-sizing:border-box;border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px;font:inherit;font-size:14px;color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:2px solid var(--tl);outline-offset:2px}
+.age{background:var(--tlb);color:var(--tl);border-radius:10px;padding:9px 10px;font-weight:700;min-height:18px}
+.chk{display:flex;gap:8px;align-items:center;background:#e8f7ee;color:var(--ok);border-radius:10px;padding:9px 10px;font-size:12.5px;font-weight:600}
+.chk input{width:18px;height:18px;accent-color:var(--ok);margin:0}
+.choice{display:flex;gap:10px;align-items:center;text-align:left;width:100%;background:#fff;border:2px solid var(--line);border-radius:12px;padding:10px;font:inherit;color:var(--ink);cursor:pointer}
+.choice[aria-pressed=true]{border-color:var(--tl);background:var(--tlb)}
+.choice small{display:block;color:var(--sub);font-size:11.5px}
+.ic{width:34px;height:34px;border-radius:10px;background:var(--tlb);display:flex;align-items:center;justify-content:center;flex:none;color:var(--tl);font-weight:700;font-size:16px}
+.flag{width:44px;height:30px;flex:none;border-radius:5px;overflow:hidden;box-shadow:0 0 0 1px #cbd5e1}
+.nav{margin-top:auto;display:flex;gap:8px}
+.btn{flex:1;border:0;border-radius:12px;padding:13px;font:inherit;font-weight:700;font-size:15px;background:var(--tl);color:#fff;cursor:pointer;min-height:46px}
+.btn.g{flex:none;width:80px;background:#fff;color:var(--tl);border:1px solid var(--tl)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.rel{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:7px 9px;font-size:13px}
+.rel .b{font-weight:700}.tag{margin-left:auto;font-size:10px;padding:2px 7px;border-radius:999px;background:var(--tlb);color:var(--tl);font-weight:600}
+.addrow{display:flex;gap:6px}.addrow input{flex:1;min-width:0}
+.mini{border:1px solid var(--tl);background:#fff;color:var(--tl);border-radius:10px;font:inherit;font-weight:700;padding:0 12px;cursor:pointer}
+.pills{display:flex;gap:5px}.pill{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 10px;font:inherit;font-size:12px;cursor:pointer;color:var(--ink)}
+.pill[aria-pressed=true]{background:var(--tl);border-color:var(--tl);color:#fff}
+.step{display:none;flex-direction:column;gap:9px;flex:1;min-height:0}.step.on{display:flex;animation:fadeup .45s ease}
+.relList{display:flex;flex-direction:column;gap:6px;max-height:140px;overflow-y:auto;flex:none}
+
+/* ---------- mascots ---------- */
+.mascot{position:absolute;bottom:0;width:76px;height:128px;overflow:visible}
+.doc{left:22px}.nur{right:22px}
+.upper{transform-origin:50px 122px;transform-box:view-box}
+.armR,.armL{transform-box:view-box}
+.armR{transform-origin:72px 82px}.armL{transform-origin:28px 82px}
+.blink{animation:blink 4s infinite;transform-origin:50px 44px;transform-box:view-box}
+@keyframes blink{0%,46%,50%,100%{transform:scaleY(1)}48%{transform:scaleY(.1)}}
+@keyframes fadeup{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* welcome: bow */
+/* welcome: front-facing bow — hands fold in front, head and body dip forward */
+.head{transform-box:view-box;transform-origin:50px 66px}
+.st-2 .head{animation:bowHead 3s ease-in-out infinite}
+.st-2 .upper{animation:bowBody 3s ease-in-out infinite}
+.st-2 .armR{animation:foldR 3s ease-in-out infinite}
+.st-2 .armL{animation:foldL 3s ease-in-out infinite}
+.st-2 .nur .head,.st-2 .nur .upper,.st-2 .nur .armR,.st-2 .nur .armL{animation-delay:.35s}
+@keyframes bowHead{0%,20%{transform:none}40%,62%{transform:translateY(9px) scale(.95,.8)}82%,100%{transform:none}}
+@keyframes bowBody{0%,20%{transform:none}40%,62%{transform:translateY(3px) scaleY(.96)}82%,100%{transform:none}}
+@keyframes foldR{0%{transform:rotate(0)}15%,85%{transform:rotate(38deg)}100%{transform:rotate(0)}}
+@keyframes foldL{0%{transform:rotate(0)}15%,85%{transform:rotate(-38deg)}100%{transform:rotate(0)}}
+.st-2 .bubble{opacity:1;transform:none}
+/* name: doctor waves, calendar flips */
+.st-3 .doc .armR{animation:wave 1.2s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(-150deg)}50%{transform:rotate(-115deg)}}
+.st-3 .prop-tag{opacity:1}
+/* name tag: name types itself in, cursor blinks; selfie replaces the silhouette */
+.prop-tag .typ{transform-box:fill-box;transform-origin:0 50%;animation:typ 3.2s steps(5,end) infinite}
+@keyframes typ{0%{transform:scaleX(0)}60%,100%{transform:scaleX(1)}}
+.prop-tag .caret{animation:blink .8s steps(1) infinite,curMove 3.2s steps(5,end) infinite}
+@keyframes blink{50%{opacity:0}}@keyframes curMove{0%{transform:translateX(0)}60%,100%{transform:translateX(var(--tw,40px))}}
+.prop-tag .tagFace{display:none}.prop-tag.has .tagFace{display:inline}.prop-tag.has .tagSil{display:none}
+.st-3 .nur .upper{animation:nod 2s ease-in-out infinite}
+.page{transform-origin:50% 0;animation:flip 2.4s ease-in-out infinite}
+@keyframes flip{0%,40%{transform:rotateX(0)}70%,100%{transform:rotateX(180deg);opacity:0}}
+/* doctor: phone rings, doctor nods */
+.st-4 .doc .upper{animation:nod 1.6s ease-in-out infinite}
+@keyframes nod{0%,100%{transform:rotate(0)}50%{transform:rotate(6deg)}}
+.st-4 .prop-phone{opacity:1}
+.ring{animation:shake .5s linear infinite}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+.wave1,.wave2{animation:ripple 1.4s ease-out infinite;transform-origin:center;transform-box:fill-box}
+.wave2{animation-delay:.7s}
+@keyframes ripple{from{opacity:.9;transform:scale(.6)}to{opacity:0;transform:scale(1.6)}}
+/* clinic: pin bounces */
+.st-5 .prop-clinic{opacity:1}
+.stage.st-4,.stage.st-5{height:136px}.step[data-step="4"],.step[data-step="5"]{gap:7px}.step[data-step="4"]{gap:5px}
+.step[data-step="4"] input[type=text],.step[data-step="4"] input[type=tel],.step[data-step="4"] select.inp{padding:8px 30px 8px 10px}.step[data-step="4"] .chk{padding:6px 10px}
+.trow3{display:flex;align-items:center;justify-content:space-between;gap:8px}.trow3 .mini{min-height:40px;flex:none}.trow3 select{flex:1;min-width:0;font-weight:700}.t[hidden]{display:none}
+/* family access: smaller picture + tighter cards so long Indonesian text fits */
+.stage.st-9{height:150px}.step[data-step="9"]{gap:7px}.step[data-step="9"] .choice{padding:8px 10px}
+.docs{display:flex;gap:6px;overflow-x:auto;flex:none}
+.dtab{flex:none;border:1.5px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 12px;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;min-height:34px;white-space:nowrap}
+.dtab[aria-pressed=true]{border-color:var(--tl);background:var(--tlb);color:var(--tl)}.dtab.add{border-style:dashed;color:var(--tl)}.docrow{display:flex;gap:6px}.docrow select{flex:1;min-width:0}
+.addrow select{flex:1;min-width:0}
+input[hidden],select[hidden]{display:none}
+.trow2{display:flex;align-items:center;gap:10px}.trow2 .lbl2{margin:0;flex:none}.trow2 select{flex:1}
+#cDays.need .dchip{animation:nudge .3s 2}@keyframes nudge{25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+/* meal times: a steaming bowl, mascots nod */
+.st-7 .prop-meal{opacity:1}.stage.st-7{height:132px}.step[data-step="7"]{gap:7px}#mealMsg:empty{display:none}.st-7 .doc .upper{animation:nod 2s ease-in-out infinite}.st-7 .nur .upper{animation:nod 2s ease-in-out infinite;animation-delay:1s}
+.steam{animation:steam 2s ease-in-out infinite;transform-box:fill-box;transform-origin:bottom}.steam.s2{animation-delay:.6s}.steam.s3{animation-delay:1.2s}
+@keyframes steam{0%{opacity:0;transform:translateY(6px)}40%{opacity:.9}100%{opacity:0;transform:translateY(-10px)}}
+.mrow{display:grid;grid-template-columns:72px 1fr 10px 1fr;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:6px 8px}
+.mrow b{font-size:13.5px}.mrow select.inp{padding:8px 4px;background-image:none;text-align:center;text-align-last:center;font-size:15px;font-weight:700;color:var(--tl);border-color:var(--tl)}.mrow span{text-align:center;color:var(--sub)}
+.lrow{display:flex;justify-content:space-between;align-items:baseline}.lnk{border:0;background:none;color:#c2410c;font:inherit;font-size:11.5px;font-weight:700;cursor:pointer;padding:0 0 3px;text-decoration:underline}.lnk[hidden]{display:none}
+.rel .grow{flex:1;min-width:0}.rel .grow div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rel .grow .b{white-space:normal;line-height:1.25}
+.rb{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--tl);font:inherit;font-size:15px;cursor:pointer;flex:none}.rb.del{color:#c2410c}
+.rel.editing{border-color:var(--tl);background:var(--tlb)}
+.empty{font-style:italic}
+select.inp{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%2712%27 height=%278%27%3E%3Cpath d=%27M1 1l5 5 5-5%27 fill=%27none%27 stroke=%27%230f766e%27 stroke-width=%272%27/%3E%3C/svg%3E") no-repeat right 12px center;padding-right:30px;color:var(--ink)}
+.opt{font-weight:500;opacity:.8}
+.st-5 .nur .armR{animation:point 2s ease-in-out infinite}
+@keyframes point{0%,100%{transform:rotate(-70deg)}50%{transform:rotate(-90deg)}}
+.pin{animation:bounce 1s cubic-bezier(.3,0,.4,1) infinite;transform-box:fill-box;transform-origin:bottom}
+@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-14px)}}
+.shadow{animation:shad 1s infinite;transform-box:fill-box;transform-origin:center}
+@keyframes shad{50%{transform:scaleX(.6);opacity:.4}}
+/* routine: hourglass turns, infinity runs */
+.st-6 .prop-time{opacity:1}
+.hg{animation:turn 3s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes turn{0%,70%{transform:rotate(0)}85%,100%{transform:rotate(180deg)}}
+.inf{stroke-dasharray:30 110;animation:run 2s linear infinite}
+@keyframes run{to{stroke-dashoffset:-140}}
+.st-6 .nur .upper{animation:nod 2s ease-in-out infinite}
+/* relatives: hearts float, both wave */
+.st-8 .prop-fam{opacity:1}
+.st-8 .nur .armR,.st-8 .doc .armL{animation:wave 1.3s ease-in-out infinite}
+.st-8 .doc .armL{animation-name:waveL}
+@keyframes waveL{0%,100%{transform:rotate(150deg)}50%{transform:rotate(115deg)}}
+.heart{animation:float 2.4s ease-in infinite;transform-box:fill-box;transform-origin:center}
+.heart.h2{animation-delay:.8s}.heart.h3{animation-delay:1.6s}
+@keyframes float{0%{transform:translateY(20px) scale(.5);opacity:0}30%{opacity:1}100%{transform:translateY(-40px) scale(1);opacity:0}}
+/* done: jump + confetti */
+.st-20 .mascot{animation:jump .9s ease-in-out infinite}
+.st-20 .nur{animation-delay:.2s}
+.st-20 .armR{animation:cheer .9s ease-in-out infinite}
+.st-20 .armL{animation:cheerL .9s ease-in-out infinite}
+@keyframes jump{0%,100%{transform:translateY(0)}40%{transform:translateY(-16px)}}
+@keyframes cheer{0%,100%{transform:rotate(-160deg)}50%{transform:rotate(-140deg)}}
+@keyframes cheerL{0%,100%{transform:rotate(160deg)}50%{transform:rotate(140deg)}}
+.st-20 .confetti i{opacity:1;animation:fall 2.2s linear infinite}
+.confetti i{position:absolute;top:-10px;width:7px;height:11px;border-radius:2px;opacity:0}
+@keyframes fall{to{transform:translateY(210px) rotate(540deg)}}
+
+.prop{position:absolute;left:50%;translate:-50% 0;opacity:0;transition:opacity .4s}
+.bubble{position:absolute;left:50%;top:8px;translate:-50% 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:6px 12px;font-weight:700;font-size:13px;white-space:nowrap;opacity:0;transform:translateY(-6px);transition:all .4s}
+/* language: "Hello!" / "Halo!" take turns, each mascot waves on its word */
+.hi{position:absolute;top:18px;translate:-50% 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px 11px;font-weight:700;font-size:13px;opacity:0}
+.hi.h1{left:60px}.hi.h2{left:222px}
+.st-0 .hi{animation:say 3s ease-in-out infinite}.st-0 .hi.h2{animation-delay:1.5s}
+@keyframes say{0%{opacity:0;transform:translateY(6px) scale(.8)}10%,40%{opacity:1;transform:none}50%,100%{opacity:0;transform:translateY(-4px)}}
+.st-0 .doc .armR{animation:hello 3s ease-in-out infinite}
+.st-0 .nur .armL{animation:helloL 3s ease-in-out infinite;animation-delay:1.5s}
+@keyframes hello{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(-150deg)}20%,40%{transform:rotate(-115deg)}}
+@keyframes helloL{0%,50%,100%{transform:rotate(0)}10%,30%{transform:rotate(150deg)}20%,40%{transform:rotate(115deg)}}
+/* family access: clipboard with ticks, mascots nod */
+.st-9 .prop-doc{opacity:1}
+.st-9 .upper{animation:nod 2s ease-in-out infinite}.st-9 .nur .upper{animation-delay:.4s}
+.tick{stroke-dasharray:14;stroke-dashoffset:14;animation:tick 3s ease-out infinite}
+.tick.t2{animation-delay:.5s}.tick.t3{animation-delay:1s}
+@keyframes tick{0%{stroke-dashoffset:14}25%,85%{stroke-dashoffset:0}100%{stroke-dashoffset:14}}
+/* activities: breathing circle grows and shrinks, mascots raise arms in time */
+.st-10 .prop-breath{opacity:1}
+.stage.st-10{height:146px}#actList:empty,#chkList:empty{display:none}.step[data-step="10"]{gap:6px}.step[data-step="10"] .acts .chip{min-height:36px;padding:7px 6px}
+.breath{animation:breathe 4s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes breathe{0%,100%{transform:scale(.62)}50%{transform:scale(1)}}
+.st-10 .armR{animation:raiseR 4s ease-in-out infinite}.st-10 .armL{animation:raiseL 4s ease-in-out infinite}
+@keyframes raiseR{0%,100%{transform:rotate(0)}50%{transform:rotate(-165deg)}}
+@keyframes raiseL{0%,100%{transform:rotate(0)}50%{transform:rotate(165deg)}}
+.bw{animation:bw 4s linear infinite}.bw2{animation:bw 4s linear infinite;animation-delay:-2s}
+@keyframes bw{0%,100%{opacity:0}6%,42%{opacity:1}50%{opacity:0}}
+.acts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.chip{border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:9px 6px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;min-height:40px}
+.chip[aria-pressed=true]{background:var(--tl);border-color:var(--tl);color:#fff}
+.chips2{display:flex;gap:6px}.chips2 .chip{flex:1;padding:7px 4px;min-height:36px}
+.drow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dchip{--c:#0f766e;border:1.5px solid var(--c);color:var(--c);background:#fff;border-radius:9px;padding:8px 0;font:inherit;font-size:11.5px;font-weight:800;cursor:pointer;min-height:36px}
+.dchip[aria-pressed=true]{background:var(--c);color:#fff}
+.acts .chip[aria-pressed=true]{background:var(--tlb);color:var(--tl);border:2.5px solid var(--tl)}
+.acts .chip.on::before{content:"✓ "}
+.aon{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:7px 10px;font:inherit;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;min-height:40px;text-align:left}
+.aon .tg{width:40px;height:24px;border-radius:12px;background:#cbd5d3;position:relative;flex:none;transition:.2s}
+.aon .tg::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:.2s}
+.aon[aria-pressed=true] .tg{background:var(--tl)}.aon[aria-pressed=true] .tg::after{left:19px}
+.actset{display:flex;flex-direction:column;gap:8px}.actset.off{opacity:.4}
+.lbl2{font-size:11.5px;font-weight:600;color:var(--sub);display:block;margin-bottom:3px}
+.choice span b{font-size:14px}
+/* role question: "?" bubble bounces, mascots tilt in turn */
+.st-1 .prop-q{opacity:1}
+.qb{animation:bounce 1.2s cubic-bezier(.3,0,.4,1) infinite;transform-box:fill-box;transform-origin:bottom}
+.st-1 .doc .upper{animation:nod 2s ease-in-out infinite}.st-1 .nur .upper{animation:nod 2s ease-in-out infinite;animation-delay:1s}
+/* family helper code: hearts + waves, as on the relatives step */
+.st-15 .prop-fam{opacity:1}
+.st-15 .nur .armR{animation:wave 1.3s ease-in-out infinite}.st-15 .doc .armL{animation:waveL 1.3s ease-in-out infinite}
+/* phone settings: ringing phone, nurse points at it, doctor nods */
+.st-12 .prop-clock{opacity:1}
+.st-12 .clk{animation:clkRing 1.6s ease-in-out infinite;transform-box:fill-box;transform-origin:50% 60%}
+@keyframes clkRing{0%,55%,100%{transform:rotate(0)}5%,15%,25%,35%,45%{transform:rotate(-9deg) translateY(-2px)}10%,20%,30%,40%,50%{transform:rotate(9deg) translateY(-2px)}}
+.st-12 .hand{animation:tickH 4s linear infinite;transform-box:view-box;transform-origin:42px 50px}
+@keyframes tickH{to{transform:rotate(360deg)}}
+.st-12 .zz{animation:zz 1.6s ease-out infinite}.st-12 .z2{animation-delay:.1s}
+@keyframes zz{0%,55%,100%{opacity:0}5%,45%{opacity:1}}
+.prop-clock .zz{opacity:0}.st-12 .nur .armR{animation:point 2s ease-in-out infinite}.st-12 .doc .upper{animation:nod 1.6s ease-in-out infinite}
+.stage.st-12{height:130px}.step[data-step="12"]{gap:6px}
+.permAll{border:2px solid var(--tl);background:var(--tlb,#e6f4f1);color:var(--tl);border-radius:12px;padding:9px;font:inherit;font-weight:800;font-size:14px;cursor:pointer;min-height:42px}.permAll.on{border-color:var(--ok);background:var(--ok);color:#fff}
+.perm{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:4px 8px 4px 10px}
+.perm .grow{flex:1;min-width:0}.perm b{display:block;font-size:13px;line-height:1.25}.perm small{display:block;font-size:11px;color:var(--sub);line-height:1.3}
+.perm .mini{min-height:34px;flex:none;min-width:70px}.perm.on{border-color:var(--ok);background:#effaf3}.perm.on .mini{border-color:var(--ok);background:var(--ok);color:#fff}
+/* check-ups: calendar again, mascots nod in turn */
+.st-11 .prop-cal2{opacity:1}.st-11 .doc .upper{animation:nod 2s ease-in-out infinite}.st-11 .nur .upper{animation:nod 2s ease-in-out infinite;animation-delay:1s}
+.stage.st-11{height:130px}.step[data-step="11"]{gap:6px}
+@media (prefers-reduced-motion: reduce){.ph *{animation:none!important}}
+.selfie{display:flex;align-items:center;gap:12px}
+.selfie button{width:64px;height:64px;flex:none;border-radius:50%;border:2px dashed var(--tl);background:var(--tlb,#e6f4f1);color:var(--tl);padding:0;cursor:pointer;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.selfie .cam{width:26px;height:26px}.selfie .face{display:none;width:100%;height:100%}
+.selfie button[aria-pressed=true]{border:2px solid var(--tl)}.selfie button[aria-pressed=true] .cam{display:none}.selfie button[aria-pressed=true] .face{display:block}
+.selfie b{display:block;font-size:14px}.selfie small{display:block;font-size:11.5px;color:var(--sub);line-height:1.35}
+/* ringtone step: speaker pulses, notes float; mascots sway to the music */
+.st-13 .prop-spk{opacity:1}.stage.st-13{height:130px}.step[data-step="13"]{gap:7px}
+.prop-spk .sw{animation:swp 1.5s ease-in-out infinite}.prop-spk .w2{animation-delay:.25s}.prop-spk .w3{animation-delay:.5s}
+@keyframes swp{0%,100%{opacity:.2}40%{opacity:1}}
+.prop-spk .nt{animation:ntUp 2.4s ease-out infinite}.prop-spk .n2{animation-delay:1.2s}
+@keyframes ntUp{0%{opacity:0;transform:translateY(8px)}30%{opacity:1}100%{opacity:0;transform:translateY(-14px)}}
+.st-13 .doc .upper{animation:sway2 2.4s ease-in-out infinite}.st-13 .nur .upper{animation:sway2 2.4s ease-in-out infinite reverse}
+@keyframes sway2{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.tones{display:flex;flex-direction:column;gap:6px}
+.tone{display:flex;align-items:center;gap:6px;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:3px 6px 3px 3px}
+.tone.on{border:2px solid var(--tl);background:var(--tlb,#e6f4f1);padding:2px 5px 2px 2px}
+.tone .pick{flex:1;min-width:0;text-align:left;border:0;background:none;font:inherit;color:inherit;padding:6px 8px 6px 30px;cursor:pointer;position:relative;min-height:44px}
+.tone .pick::before{content:"";position:absolute;left:8px;top:50%;width:14px;height:14px;margin-top:-9px;border-radius:50%;border:2px solid var(--tl);background:#fff}
+.tone.on .pick::before{background:radial-gradient(var(--tl) 45%,#fff 50%)}
+.tone b{display:block;font-size:13.5px;line-height:1.25}.tone small{display:block;font-size:11px;color:var(--sub);line-height:1.3}
+.tone .play{flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--tl);color:#fff;font-size:15px;cursor:pointer}
+.tone .play.on{background:#c2410c}
+.mus{display:inline-flex;align-items:center;gap:3px;margin-left:8px;border:1px solid var(--line);background:#fff;border-radius:999px;padding:2px 8px 2px 6px;font:inherit;font-size:10.5px;font-weight:700;cursor:pointer;line-height:1;color:var(--tl);min-height:22px;vertical-align:middle}
+.mus svg{width:14px;height:14px}.mus .mx{display:none}.mus[aria-pressed=false]{color:var(--sub)}.mus[aria-pressed=false] .mx{display:inline}.mus[aria-pressed=false] .mw{display:none}
+
+html,body{height:100%;background:#f8fbfa}
+.wrap{display:block}
+.ph{width:100%;max-width:480px;height:100vh;height:100dvh;margin:0 auto;border:0;border-radius:0;font-size:15px}
+.form{overflow-y:auto}
+#clock{display:none}
+.selfie button img{display:none;width:100%;height:100%;object-fit:cover}
+.selfie button.real .face{display:none!important}.selfie button.real img{display:block}
+.err{color:#c2410c;font-weight:700}
+.perm[hidden]{display:none}
+#code::placeholder{color:#b9cbc7}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="ph" id="phone">
+ <div class="bar"><span id="date">—</span><span><span id="clock"></span><button type="button" class="mus" id="mus" aria-pressed="true" data-i18n-aria="music" aria-label="Background music"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="mw" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mx" d="M16 9l5 6M21 9l-5 6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="musL" data-i18n="musOn">Music</span></button></span></div>
+ <div class="dots" id="dots"></div>
+
+ <div class="stage st-0" id="stage" aria-hidden="true">
+  <div class="bubble" data-i18n="bubble">Welcome! We're here to help.</div>
+  <div class="hi h1" lang="en">Hello!</div><div class="hi h2" lang="id">Halo!</div>
+  <div class="confetti" id="confetti"></div>
+
+  <!-- props, one per step -->
+  <svg class="prop prop-spk" style="top:22px;overflow:visible" width="90" height="76" viewBox="0 0 90 76">
+   <path d="M8 28h14l18-16v52L22 48H8z" fill="#0f766e"/>
+   <path class="sw w1" d="M50 26a16 16 0 0 1 0 24" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
+   <path class="sw w2" d="M58 18a28 28 0 0 1 0 40" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
+   <path class="sw w3" d="M66 10a40 40 0 0 1 0 56" fill="none" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
+   <text class="nt n1" x="74" y="20" font-size="18" fill="#c2410c">♪</text><text class="nt n2" x="2" y="14" font-size="16" fill="#c2410c">♫</text>
+  </svg>
+  <svg class="prop prop-tag" style="top:24px;overflow:visible" width="112" height="72" viewBox="0 0 112 72">
+   <defs><clipPath id="tagClip"><rect class="typ" x="44" y="22" width="62" height="26"/></clipPath><clipPath id="tagAv"><circle cx="24" cy="40" r="16"/></clipPath></defs>
+   <rect x="2" y="8" width="108" height="62" rx="10" fill="#fff" stroke="#0f766e" stroke-width="3"/>
+   <path d="M2 18a10 10 0 0 1 10-10h88a10 10 0 0 1 10 10v2H2z" fill="#0f766e"/>
+   <rect x="48" y="0" width="16" height="12" rx="3" fill="#94a3b8"/>
+   <g clip-path="url(#tagAv)"><rect x="8" y="24" width="32" height="32" fill="#e6f4f1"/><g class="tagSil"><circle cx="24" cy="36" r="6" fill="#7fb7ad"/><path d="M12 56c1-8 6-11 12-11s11 3 12 11z" fill="#7fb7ad"/></g><svg class="tagFace" x="8" y="24" width="32" height="32" viewBox="0 0 80 80"><rect width="80" height="80" fill="#cfe8f5"/><path d="M8 80c2-16 14-22 32-22s30 6 32 22z" fill="#0f766e"/><path d="M33 56h14v8l-7 4-7-4z" fill="#c98f63"/><ellipse cx="40" cy="38" rx="17" ry="20" fill="#d9a77c"/><path d="M23 34c0-12 7-18 17-18s17 6 17 18c-3-6-8-9-17-9s-14 3-17 9z" fill="#9ca3af"/><circle cx="33" cy="38" r="2" fill="#1f2937"/><circle cx="47" cy="38" r="2" fill="#1f2937"/><path d="M28 34h9M43 34h9" stroke="#6b7280" stroke-width="1.6"/><circle cx="33" cy="38" r="5.5" fill="none" stroke="#374151" stroke-width="1.4"/><circle cx="47" cy="38" r="5.5" fill="none" stroke="#374151" stroke-width="1.4"/><path d="M38.5 38h3" stroke="#374151" stroke-width="1.4"/><path d="M34 48q6 5 12 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/></svg></g>
+   <circle cx="24" cy="40" r="16" fill="none" stroke="#0f766e" stroke-width="2"/>
+   <text id="tagName" x="46" y="42" font-size="17" font-weight="800" fill="#10302c" clip-path="url(#tagClip)">Budi</text>
+   <rect class="caret" x="46" y="28" width="2" height="18" fill="#0f766e"/>
+   <rect x="46" y="52" width="40" height="4" rx="2" fill="#cbd5e1"/><rect x="46" y="60" width="26" height="4" rx="2" fill="#e2e8f0"/>
+  </svg>
+  <svg class="prop prop-cal" style="top:22px" width="68" height="70" viewBox="0 0 68 70">
+   <rect x="4" y="10" width="60" height="56" rx="8" fill="#fff" stroke="#0f766e" stroke-width="3"/>
+   <rect x="4" y="10" width="60" height="16" rx="8" fill="#0f766e"/>
+   <text x="34" y="54" font-size="22" font-weight="800" text-anchor="middle" fill="#10302c" id="calDay">13</text>
+   <g class="page"><rect x="6" y="26" width="56" height="38" fill="#e6f4f1"/><text x="34" y="54" font-size="22" font-weight="800" text-anchor="middle" fill="#0f766e" id="calPrevDay">13</text></g>
+   <rect x="18" y="4" width="5" height="12" rx="2" fill="#10302c"/><rect x="45" y="4" width="5" height="12" rx="2" fill="#10302c"/>
+  </svg>
+
+  <svg class="prop prop-cal2" style="top:22px" width="68" height="70" viewBox="0 0 68 70">
+   <rect x="4" y="10" width="60" height="56" rx="8" fill="#fff" stroke="#1d4ed8" stroke-width="3"/>
+   <rect x="4" y="10" width="60" height="16" rx="8" fill="#1d4ed8"/>
+   <text x="34" y="54" font-size="22" font-weight="800" text-anchor="middle" fill="#1d4ed8">20</text>
+   <g class="page"><rect x="6" y="26" width="56" height="38" fill="#e8eefc"/><text x="34" y="54" font-size="22" font-weight="800" text-anchor="middle" fill="#10302c">19</text></g>
+   <rect x="18" y="4" width="5" height="12" rx="2" fill="#10302c"/><rect x="45" y="4" width="5" height="12" rx="2" fill="#10302c"/>
+  </svg>
+
+  <svg class="prop prop-clock" style="top:12px" width="84" height="88" viewBox="0 0 84 88">
+   <g class="clk">
+    <path class="bellL" d="M10 26a14 14 0 0 1 20-14z" fill="#c2410c"/><path class="bellR" d="M74 26a14 14 0 0 0-20-14z" fill="#c2410c"/>
+    <path d="M20 78l-6 8M64 78l6 8" stroke="#10302c" stroke-width="4" stroke-linecap="round"/>
+    <circle cx="42" cy="50" r="30" fill="#fff" stroke="#0f766e" stroke-width="5"/>
+    <path d="M42 26v4M42 70v4M18 50h4M62 50h4" stroke="#10302c" stroke-width="3" stroke-linecap="round"/>
+    <path d="M42 50V34" stroke="#10302c" stroke-width="3.5" stroke-linecap="round"/>
+    <path class="hand" d="M42 50h13" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="42" cy="50" r="3" fill="#10302c"/>
+   </g>
+   <path class="zz z1" d="M4 8l6 4M2 18h7" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/>
+   <path class="zz z2" d="M80 8l-6 4M82 18h-7" stroke="#c2410c" stroke-width="2.5" stroke-linecap="round"/>
+  </svg>
+
+  <svg class="prop prop-phone" style="top:24px" width="64" height="70" viewBox="0 0 64 70">
+   <circle class="wave1" cx="32" cy="34" r="22" fill="none" stroke="#15803d" stroke-width="2"/>
+   <circle class="wave2" cx="32" cy="34" r="22" fill="none" stroke="#15803d" stroke-width="2"/>
+   <g class="ring" style="transform-origin:32px 34px">
+    <circle cx="32" cy="34" r="18" fill="#15803d"/>
+    <path d="M24 27c1 7 6 12 13 14l3-3-4-3-2 2c-3-1-5-4-6-6l2-2-3-4z" fill="#fff"/>
+   </g>
+  </svg>
+
+  <svg class="prop prop-clinic" style="top:18px" width="69" height="78" viewBox="0 0 76 86">
+   <ellipse class="shadow" cx="62" cy="80" rx="9" ry="3" fill="#10302c" opacity=".25"/>
+   <rect x="6" y="34" width="50" height="46" rx="4" fill="#fff" stroke="#0f766e" stroke-width="3"/>
+   <path d="M2 36 31 14l29 22" fill="none" stroke="#0f766e" stroke-width="3" stroke-linejoin="round"/>
+   <path d="M31 42v16M23 50h16" stroke="#0f766e" stroke-width="5" stroke-linecap="round"/>
+   <rect x="24" y="64" width="14" height="16" fill="#e6f4f1" stroke="#0f766e" stroke-width="2"/>
+   <g class="pin"><path d="M62 78C52 62 50 56 50 50a12 12 0 0 1 24 0c0 6-2 12-12 28z" fill="#c2410c"/><circle cx="62" cy="50" r="5" fill="#fff"/></g>
+  </svg>
+
+  <svg class="prop prop-time" style="top:24px" width="86" height="60" viewBox="0 0 100 70">
+   <g class="hg"><path d="M8 6h24M8 52h24M11 6c0 14 18 16 18 23S11 38 11 52M29 6c0 14-18 16-18 23s18 9 18 23" fill="none" stroke="#c2410c" stroke-width="3" stroke-linecap="round"/><path d="M15 48h10l-5-7z" fill="#c2410c"/></g>
+   <path d="M60 30c-8-12-20-4-14 4s18 4 24-4 18-12 14 0-12 12-24 0" fill="none" stroke="#e6f4f1" stroke-width="6" stroke-linecap="round"/>
+   <path class="inf" d="M60 30c-8-12-20-4-14 4s18 4 24-4 18-12 14 0-12 12-24 0" fill="none" stroke="#0f766e" stroke-width="6" stroke-linecap="round"/>
+   <text x="20" y="68" font-size="9" text-anchor="middle" fill="#4b635f">Temporary</text>
+   <text x="70" y="68" font-size="9" text-anchor="middle" fill="#4b635f">Lifetime</text>
+  </svg>
+
+  <svg class="prop prop-fam" style="top:10px" width="76" height="96" viewBox="0 0 76 96">
+   <path class="heart" d="M38 40c-6-6-14-2-10 5l10 9 10-9c4-7-4-11-10-5z" fill="#c2410c"/>
+   <path class="heart h2" d="M20 50c-4-4-10-1-7 3l7 7 7-7c3-4-3-7-7-3z" fill="#0f766e"/>
+   <path class="heart h3" d="M56 50c-4-4-10-1-7 3l7 7 7-7c3-4-3-7-7-3z" fill="#c2410c"/>
+   <circle cx="18" cy="74" r="7" fill="#f1c7a0"/><path d="M6 96c0-10 6-14 12-14s12 4 12 14z" fill="#94a3b8"/>
+   <circle cx="58" cy="74" r="7" fill="#f1c7a0"/><path d="M46 96c0-10 6-14 12-14s12 4 12 14z" fill="#0f766e"/>
+  </svg>
+
+  <svg class="prop prop-meal" style="top:6px" width="80" height="84" viewBox="0 0 80 84">
+   <path class="steam" d="M28 30c-5-7 5-10 0-18" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+   <path class="steam s2" d="M40 28c-5-7 5-10 0-18" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+   <path class="steam s3" d="M52 30c-5-7 5-10 0-18" fill="none" stroke="#94a3b8" stroke-width="3" stroke-linecap="round"/>
+   <path d="M8 44h64a32 30 0 0 1-64 0z" fill="#fff" stroke="#0f766e" stroke-width="3"/>
+   <path d="M14 44c6-6 46-6 52 0" fill="#fbbf24"/><circle cx="30" cy="41" r="3" fill="#c2410c"/><circle cx="46" cy="40" r="3" fill="#15803d"/>
+   <rect x="30" y="72" width="20" height="5" rx="2.5" fill="#0f766e"/>
+  </svg>
+  <svg class="prop prop-doc" style="top:16px" width="66" height="80" viewBox="0 0 66 80">
+   <rect x="6" y="8" width="54" height="68" rx="6" fill="#fff" stroke="#0f766e" stroke-width="3"/>
+   <rect x="22" y="3" width="22" height="10" rx="3" fill="#0f766e"/>
+   <path class="tick" d="M14 28l4 4 8-8" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/><rect x="32" y="26" width="20" height="4" rx="2" fill="#cbd5e1"/>
+   <path class="tick t2" d="M14 46l4 4 8-8" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/><rect x="32" y="44" width="20" height="4" rx="2" fill="#cbd5e1"/>
+   <path class="tick t3" d="M14 64l4 4 8-8" fill="none" stroke="#15803d" stroke-width="3" stroke-linecap="round"/><rect x="32" y="62" width="20" height="4" rx="2" fill="#cbd5e1"/>
+  </svg>
+  <svg class="prop prop-breath" style="top:12px" width="88" height="96" viewBox="0 0 88 96">
+   <circle cx="44" cy="44" r="40" fill="none" stroke="#e6f4f1" stroke-width="3"/>
+   <circle class="breath" cx="44" cy="44" r="40" fill="#5eb8a6" opacity=".55"/>
+   <text class="bw" data-i18n="bIn" x="44" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#10302c">breathe in</text>
+   <text class="bw2" data-i18n="bOut" x="44" y="48" font-size="11" font-weight="700" text-anchor="middle" fill="#10302c">breathe out</text>
+  </svg>
+  <svg class="prop prop-q" style="top:26px;overflow:visible" width="70" height="76" viewBox="0 0 70 76">
+   <g class="qb"><path d="M8 6h54a6 6 0 0 1 6 6v36a6 6 0 0 1-6 6H30l-12 12V54H8a6 6 0 0 1-6-6V12a6 6 0 0 1 6-6z" fill="#fff" stroke="#0f766e" stroke-width="3"/>
+   <text x="35" y="43" font-size="32" font-weight="800" text-anchor="middle" fill="#0f766e">?</text></g>
+  </svg>
+  <!-- doctor -->
+  <svg class="mascot doc" viewBox="0 0 100 160">
+   <rect x="37" y="118" width="11" height="38" rx="4" fill="#334155"/><rect x="52" y="118" width="11" height="38" rx="4" fill="#334155"/>
+   <ellipse cx="42" cy="156" rx="9" ry="4" fill="#10302c"/><ellipse cx="58" cy="156" rx="9" ry="4" fill="#10302c"/>
+   <g class="upper">
+    <rect x="28" y="68" width="44" height="56" rx="12" fill="#fff" stroke="#cbd5e1" stroke-width="2"/>
+    <path d="M44 68l6 14 6-14z" fill="#0f766e"/><path d="M48 76h4l1 16-3 3-3-3z" fill="#0f766e"/>
+    <path d="M40 72c-4 14 2 22 10 22s14-8 10-22" fill="none" stroke="#334155" stroke-width="2.5"/><circle cx="50" cy="96" r="3.5" fill="#94a3b8"/>
+    <rect x="58" y="100" width="9" height="8" rx="1.5" fill="#e6f4f1"/>
+    <g class="head"><circle cx="50" cy="44" r="21" fill="var(--skin)"/>
+    <path d="M29 42c0-16 10-22 21-22s21 6 21 20c-6-8-12-10-21-10s-14 4-21 12z" fill="#3f2a1d"/>
+    <g class="blink"><circle cx="42" cy="46" r="2.4" fill="#10302c"/><circle cx="58" cy="46" r="2.4" fill="#10302c"/></g>
+    <circle cx="42" cy="46" r="6" fill="none" stroke="#10302c" stroke-width="1.6"/><circle cx="58" cy="46" r="6" fill="none" stroke="#10302c" stroke-width="1.6"/><path d="M48 46h4" stroke="#10302c" stroke-width="1.6"/>
+    <path d="M44 55q6 5 12 0" fill="none" stroke="#10302c" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="36" cy="54" r="3" fill="#f4a3a3" opacity=".6"/><circle cx="64" cy="54" r="3" fill="#f4a3a3" opacity=".6"/></g>
+    <g class="armL"><rect x="22" y="80" width="11" height="36" rx="5" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="27.5" cy="118" r="5" fill="var(--skin)"/></g>
+    <g class="armR"><rect x="67" y="80" width="11" height="36" rx="5" fill="#fff" stroke="#cbd5e1" stroke-width="2"/><circle cx="72.5" cy="118" r="5" fill="var(--skin)"/></g>
+   </g>
+  </svg>
+
+  <!-- nurse -->
+  <svg class="mascot nur" viewBox="0 0 100 160">
+   <rect x="38" y="118" width="10" height="38" rx="4" fill="#7dd3c0"/><rect x="52" y="118" width="10" height="38" rx="4" fill="#7dd3c0"/>
+   <ellipse cx="43" cy="156" rx="8" ry="4" fill="#fff" stroke="#cbd5e1"/><ellipse cx="57" cy="156" rx="8" ry="4" fill="#fff" stroke="#cbd5e1"/>
+   <g class="upper">
+    <rect x="29" y="68" width="42" height="56" rx="12" fill="#5eb8a6"/>
+    <path d="M42 68l8 10 8-10" fill="none" stroke="#fff" stroke-width="2.5"/>
+    <rect x="35" y="92" width="10" height="10" rx="2" fill="#fff" opacity=".85"/>
+    <g class="head"><circle cx="50" cy="44" r="20" fill="#d9a77c"/>
+    <circle cx="50" cy="20" r="9" fill="#1f1410"/>
+    <path d="M30 46c-2-16 8-24 20-24s22 8 20 24c-4-8-10-12-20-12s-16 4-20 12z" fill="#1f1410"/>
+    <path d="M34 26h32l-4-12H38z" fill="#fff" stroke="#cbd5e1"/><path d="M50 16v8M46 20h8" stroke="#c2410c" stroke-width="2.4"/>
+    <g class="blink"><circle cx="43" cy="47" r="2.4" fill="#10302c"/><circle cx="57" cy="47" r="2.4" fill="#10302c"/></g>
+    <path d="M45 55q5 4 10 0" fill="none" stroke="#10302c" stroke-width="2" stroke-linecap="round"/>
+    <circle cx="37" cy="53" r="3" fill="#f4a3a3" opacity=".7"/><circle cx="63" cy="53" r="3" fill="#f4a3a3" opacity=".7"/></g>
+    <g class="armL"><rect x="23" y="80" width="10" height="34" rx="5" fill="#5eb8a6"/><circle cx="28" cy="116" r="5" fill="#d9a77c"/></g>
+    <g class="armR"><rect x="67" y="80" width="10" height="34" rx="5" fill="#5eb8a6"/><circle cx="72" cy="116" r="5" fill="#d9a77c"/></g>
+   </g>
+  </svg>
+ </div>
+
+ <div class="form">
+  <!-- 0 language -->
+  <section class="step on" data-step="0">
+   <p class="t">Choose your language<br><span lang="id" style="font-weight:600;color:#4b635f">Pilih bahasa Anda</span></p>
+   <button class="choice" aria-pressed="true" data-lang="en"><svg class="flag" viewBox="0 0 60 30" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><clipPath id="ukT"><path d="M30,15h30v15zv15h-30zh-30v-15zv-15h30z"/></clipPath><rect width="60" height="30" fill="#012169"/><path d="M0,0L60,30M60,0L0,30" stroke="#fff" stroke-width="6"/><path d="M0,0L60,30M60,0L0,30" clip-path="url(#ukT)" stroke="#C8102E" stroke-width="4"/><path d="M30,0v30M0,15h60" stroke="#fff" stroke-width="10"/><path d="M30,0v30M0,15h60" stroke="#C8102E" stroke-width="6"/></svg><span lang="en"><b>English</b><small>Use the app in English</small></span></button>
+   <button class="choice" aria-pressed="false" data-lang="id"><svg class="flag" viewBox="0 0 3 2" aria-hidden="true"><rect width="3" height="1" fill="#E70011"/><rect y="1" width="3" height="1" fill="#fff"/></svg><span lang="id"><b>Bahasa Indonesia</b><small>Gunakan aplikasi dalam Bahasa Indonesia</small></span></button>
+   <p class="s" data-i18n="langS">You can change this later in Profile.</p>
+   <div class="nav"><button class="btn" data-next data-i18n="cont">Continue</button></div>
+  </section>
+  <!-- 1 who is this app for -->
+  <section class="step" data-step="1">
+   <p class="t" data-i18n="roleT">Who is this app for?</p>
+   <button class="choice" aria-pressed="true" data-role="me"><span class="ic">♥</span><span><b data-i18n="roleMe">Me</b><small data-i18n="roleMeS">I take medicine and want reminders</small></span></button>
+   <button class="choice" aria-pressed="false" data-role="fam"><span class="ic">⌂</span><span><b data-i18n="roleFam">Someone in my family</b><small data-i18n="roleFamS">I help them take their medicine</small></span></button>
+   <p class="s" data-i18n="roleS">You can do both later, for example look after a parent and track your own medicine.</p>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" id="roleNext" data-i18n="next">Next</button></div>
+  </section>
+  <!-- 2 welcome -->
+  <section class="step" data-step="2">
+   <p class="t" data-i18n="welT">Hi, we're Dr. Hana and Nurse Tia.</p>
+   <p class="s" data-i18n="welS1">We'll set up your medicine reminders in 11 short steps, so you never miss a dose.</p>
+   <p class="s" data-i18n="welS2">Takes about 2 minutes.</p>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next data-i18n="start">Let's start</button></div>
+  </section>
+  <!-- 2 you -->
+  <section class="step" data-step="3">
+   <p class="t" data-i18n="nameT">What's your name?</p>
+   <input type="file" id="selfieIn" accept="image/*" capture="user" hidden><div class="selfie"><button type="button" id="selfie" aria-pressed="false"><img alt=""><svg class="cam" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="2"/></svg><svg class="face" viewBox="0 0 80 80" aria-hidden="true"><rect width="80" height="80" fill="#cfe8f5"/><path d="M8 80c2-16 14-22 32-22s30 6 32 22z" fill="#0f766e"/><path d="M33 56h14v8l-7 4-7-4z" fill="#c98f63"/><ellipse cx="40" cy="38" rx="17" ry="20" fill="#d9a77c"/><path d="M23 34c0-12 7-18 17-18s17 6 17 18c-3-6-8-9-17-9s-14 3-17 9z" fill="#9ca3af"/><circle cx="33" cy="38" r="2" fill="#1f2937"/><circle cx="47" cy="38" r="2" fill="#1f2937"/><path d="M28 34h9M43 34h9" stroke="#6b7280" stroke-width="1.6"/><circle cx="33" cy="38" r="5.5" fill="none" stroke="#374151" stroke-width="1.4"/><circle cx="47" cy="38" r="5.5" fill="none" stroke="#374151" stroke-width="1.4"/><path d="M38.5 38h3" stroke="#374151" stroke-width="1.4"/><path d="M34 48q6 5 12 0" fill="none" stroke="#7c2d12" stroke-width="2" stroke-linecap="round"/></svg></button><div><b id="sfT" data-i18n="selfie">Add a selfie</b><small data-i18n="selfieS">Optional · helps your family and doctor recognise you</small></div></div>
+   <div><label for="nm" data-i18n="fullName">Full name</label><input type="text" id="nm" value="" autocomplete="name"></div>
+   <div><label for="bd" data-i18n="birth">Birthdate</label><input type="date" id="bd" value=""></div>
+   <div class="age" id="age" aria-live="polite"></div>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next id="n1" data-i18n="next">Next</button></div>
+  </section>
+  <!-- 3 doctor -->
+  <section class="step" data-step="4">
+   <div class="trow3"><p class="t" id="docTitle" data-i18n="docT">Who is your doctor?</p><select class="inp" id="docSel" hidden data-i18n-aria="docsL" aria-label="Your doctors"></select><button type="button" class="mini" id="docAdd" data-i18n="addDocS">+ Add</button></div>
+   <div><div class="lrow"><label for="dn" data-i18n="docName">Doctor's name</label><button type="button" class="lnk" id="docDel" hidden data-i18n="docDel">Remove this doctor</button></div><input type="text" id="dn" value=""></div>
+   <div><label for="dsp" data-i18n="docSpec">Specialty</label><select class="inp" id="dsp"><option data-i18n="sp_gp">General practitioner</option><option selected data-i18n="sp_int">Internal medicine (Sp.PD)</option><option data-i18n="sp_heart">Heart (Sp.JP)</option><option data-i18n="sp_nerve">Nerves (Sp.N)</option><option data-i18n="sp_lung">Lungs (Sp.P)</option><option data-i18n="sp_eye">Eyes (Sp.M)</option><option data-i18n="sp_other">Other</option></select></div>
+   <div><label for="dp" data-i18n="docPhone">Phone / WhatsApp</label><input type="tel" id="dp" value=""></div>
+   <label class="chk" for="sos"><input type="checkbox" id="sos" checked><span data-i18n="sos">Allow emergency WhatsApp call</span></label>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next data-i18n="next">Next</button></div>
+  </section>
+  <!-- 4 clinic -->
+  <section class="step" data-step="5">
+   <p class="t" data-i18n="cliT">Where is the clinic?</p>
+   <p class="s" data-i18n="cliS">All optional. Used for maps, calling the front desk and appointment reminders.</p>
+   <div><label for="cn" data-i18n="cliName">Clinic / hospital name</label><input type="text" id="cn" value=""></div>
+   <div><label for="ca" data-i18n="cliAddr">Address</label><input type="text" id="ca" value=""></div>
+   <div><label for="ce" data-i18n="cliEmail">Email</label><input type="email" id="ce" value=""></div>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next data-i18n="next">Next</button></div>
+  </section>
+  <!-- 5 routine -->
+  <section class="step" data-step="6">
+   <p class="t" data-i18n="rtT">How long is your routine?</p>
+   <button class="choice" aria-pressed="false" data-rt="temp"><span class="ic">⧗</span><span><b data-i18n="temp">Temporary</b><small data-i18n="tempS">Ends on a date, e.g. antibiotics</small></span></button>
+   <button class="choice" aria-pressed="true" data-rt="life"><span class="ic">∞</span><span><b data-i18n="life">Lifetime</b><small data-i18n="lifeS">Ongoing, e.g. blood pressure</small></span></button>
+   <div id="endWrap" hidden><label for="ed" data-i18n="endDate">End date</label><input type="date" id="ed"></div>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next data-i18n="next">Next</button></div>
+  </section>
+  <!-- 6 relatives -->
+  <!-- 7 meal times -->
+  <section class="step" data-step="7">
+   <p class="t" data-i18n="mealT">When do you usually eat?</p>
+   <p class="s" data-i18n="mealS">Medicine reminders follow your meals. "After meal" reminders come 20 min after you start eating.</p>
+   <div class="mrow" data-meal="b"><b data-i18n="breakfast">breakfast</b><select class="inp" data-k="from"><option>04:00</option><option>04:15</option><option>04:30</option><option>04:45</option><option>05:00</option><option>05:15</option><option>05:30</option><option>05:45</option><option>06:00</option><option>06:15</option><option selected>06:30</option><option>06:45</option><option>07:00</option><option>07:15</option><option>07:30</option><option>07:45</option><option>08:00</option><option>08:15</option><option>08:30</option><option>08:45</option><option>09:00</option><option>09:15</option><option>09:30</option><option>09:45</option><option>10:00</option><option>10:15</option><option>10:30</option><option>10:45</option><option>11:00</option><option>11:15</option><option>11:30</option><option>11:45</option><option>12:00</option><option>12:15</option><option>12:30</option><option>12:45</option><option>13:00</option><option>13:15</option><option>13:30</option><option>13:45</option><option>14:00</option><option>14:15</option><option>14:30</option><option>14:45</option><option>15:00</option><option>15:15</option><option>15:30</option><option>15:45</option><option>16:00</option><option>16:15</option><option>16:30</option><option>16:45</option><option>17:00</option><option>17:15</option><option>17:30</option><option>17:45</option><option>18:00</option><option>18:15</option><option>18:30</option><option>18:45</option><option>19:00</option><option>19:15</option><option>19:30</option><option>19:45</option><option>20:00</option><option>20:15</option><option>20:30</option><option>20:45</option><option>21:00</option><option>21:15</option><option>21:30</option><option>21:45</option><option>22:00</option><option>22:15</option><option>22:30</option><option>22:45</option><option>23:00</option><option>23:15</option><option>23:30</option><option>23:45</option></select><span aria-hidden="true">–</span><select class="inp" data-k="to"><option>04:00</option><option>04:15</option><option>04:30</option><option>04:45</option><option>05:00</option><option>05:15</option><option>05:30</option><option>05:45</option><option>06:00</option><option>06:15</option><option>06:30</option><option>06:45</option><option>07:00</option><option>07:15</option><option>07:30</option><option>07:45</option><option>08:00</option><option>08:15</option><option>08:30</option><option>08:45</option><option selected>09:00</option><option>09:15</option><option>09:30</option><option>09:45</option><option>10:00</option><option>10:15</option><option>10:30</option><option>10:45</option><option>11:00</option><option>11:15</option><option>11:30</option><option>11:45</option><option>12:00</option><option>12:15</option><option>12:30</option><option>12:45</option><option>13:00</option><option>13:15</option><option>13:30</option><option>13:45</option><option>14:00</option><option>14:15</option><option>14:30</option><option>14:45</option><option>15:00</option><option>15:15</option><option>15:30</option><option>15:45</option><option>16:00</option><option>16:15</option><option>16:30</option><option>16:45</option><option>17:00</option><option>17:15</option><option>17:30</option><option>17:45</option><option>18:00</option><option>18:15</option><option>18:30</option><option>18:45</option><option>19:00</option><option>19:15</option><option>19:30</option><option>19:45</option><option>20:00</option><option>20:15</option><option>20:30</option><option>20:45</option><option>21:00</option><option>21:15</option><option>21:30</option><option>21:45</option><option>22:00</option><option>22:15</option><option>22:30</option><option>22:45</option><option>23:00</option><option>23:15</option><option>23:30</option><option>23:45</option></select></div>
+   <div class="mrow" data-meal="l"><b data-i18n="lunch">lunch</b><select class="inp" data-k="from"><option>04:00</option><option>04:15</option><option>04:30</option><option>04:45</option><option>05:00</option><option>05:15</option><option>05:30</option><option>05:45</option><option>06:00</option><option>06:15</option><option>06:30</option><option>06:45</option><option>07:00</option><option>07:15</option><option>07:30</option><option>07:45</option><option>08:00</option><option>08:15</option><option>08:30</option><option>08:45</option><option>09:00</option><option>09:15</option><option>09:30</option><option>09:45</option><option>10:00</option><option>10:15</option><option>10:30</option><option>10:45</option><option>11:00</option><option>11:15</option><option selected>11:30</option><option>11:45</option><option>12:00</option><option>12:15</option><option>12:30</option><option>12:45</option><option>13:00</option><option>13:15</option><option>13:30</option><option>13:45</option><option>14:00</option><option>14:15</option><option>14:30</option><option>14:45</option><option>15:00</option><option>15:15</option><option>15:30</option><option>15:45</option><option>16:00</option><option>16:15</option><option>16:30</option><option>16:45</option><option>17:00</option><option>17:15</option><option>17:30</option><option>17:45</option><option>18:00</option><option>18:15</option><option>18:30</option><option>18:45</option><option>19:00</option><option>19:15</option><option>19:30</option><option>19:45</option><option>20:00</option><option>20:15</option><option>20:30</option><option>20:45</option><option>21:00</option><option>21:15</option><option>21:30</option><option>21:45</option><option>22:00</option><option>22:15</option><option>22:30</option><option>22:45</option><option>23:00</option><option>23:15</option><option>23:30</option><option>23:45</option></select><span aria-hidden="true">–</span><select class="inp" data-k="to"><option>04:00</option><option>04:15</option><option>04:30</option><option>04:45</option><option>05:00</option><option>05:15</option><option>05:30</option><option>05:45</option><option>06:00</option><option>06:15</option><option>06:30</option><option>06:45</option><option>07:00</option><option>07:15</option><option>07:30</option><option>07:45</option><option>08:00</option><option>08:15</option><option>08:30</option><option>08:45</option><option>09:00</option><option>09:15</option><option>09:30</option><option>09:45</option><option>10:00</option><option>10:15</option><option>10:30</option><option>10:45</option><option>11:00</option><option>11:15</option><option>11:30</option><option>11:45</option><option>12:00</option><option>12:15</option><option>12:30</option><option>12:45</option><option>13:00</option><option>13:15</option><option>13:30</option><option>13:45</option><option selected>14:00</option><option>14:15</option><option>14:30</option><option>14:45</option><option>15:00</option><option>15:15</option><option>15:30</option><option>15:45</option><option>16:00</option><option>16:15</option><option>16:30</option><option>16:45</option><option>17:00</option><option>17:15</option><option>17:30</option><option>17:45</option><option>18:00</option><option>18:15</option><option>18:30</option><option>18:45</option><option>19:00</option><option>19:15</option><option>19:30</option><option>19:45</option><option>20:00</option><option>20:15</option><option>20:30</option><option>20:45</option><option>21:00</option><option>21:15</option><option>21:30</option><option>21:45</option><option>22:00</option><option>22:15</option><option>22:30</option><option>22:45</option><option>23:00</option><option>23:15</option><option>23:30</option><option>23:45</option></select></div>
+   <div class="mrow" data-meal="d"><b data-i18n="dinner">dinner</b><select class="inp" data-k="from"><option>04:00</option><option>04:15</option><option>04:30</option><option>04:45</option><option>05:00</option><option>05:15</option><option>05:30</option><option>05:45</option><option>06:00</option><option>06:15</option><option>06:30</option><option>06:45</option><option>07:00</option><option>07:15</option><option>07:30</option><option>07:45</option><option>08:00</option><option>08:15</option><option>08:30</option><option>08:45</option><option>09:00</option><option>09:15</option><option>09:30</option><option>09:45</option><option>10:00</option><option>10:15</option><option>10:30</option><option>10:45</option><option>11:00</option><option>11:15</option><option>11:30</option><option>11:45</option><option>12:00</option><option>12:15</option><option>12:30</option><option>12:45</option><option>13:00</option><option>13:15</option><option>13:30</option><option>13:45</option><option>14:00</option><option>14:15</option><option>14:30</option><option>14:45</option><option>15:00</option><option>15:15</option><option>15:30</option><option>15:45</option><option>16:00</option><option>16:15</option><option>16:30</option><option>16:45</option><option>17:00</option><option>17:15</option><option>17:30</option><option>17:45</option><option selected>18:00</option><option>18:15</option><option>18:30</option><option>18:45</option><option>19:00</option><option>19:15</option><option>19:30</option><option>19:45</option><option>20:00</option><option>20:15</option><option>20:30</option><option>20:45</option><option>21:00</option><option>21:15</option><option>21:30</option><option>21:45</option><option>22:00</option><option>22:15</option><option>22:30</option><option>22:45</option><option>23:00</option><option>23:15</option><option>23:30</option><option>23:45</option></select><span aria-hidden="true">–</span><select class="inp" data-k="to"><option>04:00</option><option>04:15</option><option>04:30</option><option>04:45</option><option>05:00</option><option>05:15</option><option>05:30</option><option>05:45</option><option>06:00</option><option>06:15</option><option>06:30</option><option>06:45</option><option>07:00</option><option>07:15</option><option>07:30</option><option>07:45</option><option>08:00</option><option>08:15</option><option>08:30</option><option>08:45</option><option>09:00</option><option>09:15</option><option>09:30</option><option>09:45</option><option>10:00</option><option>10:15</option><option>10:30</option><option>10:45</option><option>11:00</option><option>11:15</option><option>11:30</option><option>11:45</option><option>12:00</option><option>12:15</option><option>12:30</option><option>12:45</option><option>13:00</option><option>13:15</option><option>13:30</option><option>13:45</option><option>14:00</option><option>14:15</option><option>14:30</option><option>14:45</option><option>15:00</option><option>15:15</option><option>15:30</option><option>15:45</option><option>16:00</option><option>16:15</option><option>16:30</option><option>16:45</option><option>17:00</option><option>17:15</option><option>17:30</option><option>17:45</option><option>18:00</option><option>18:15</option><option>18:30</option><option>18:45</option><option>19:00</option><option>19:15</option><option>19:30</option><option>19:45</option><option>20:00</option><option>20:15</option><option selected>20:30</option><option>20:45</option><option>21:00</option><option>21:15</option><option>21:30</option><option>21:45</option><option>22:00</option><option>22:15</option><option>22:30</option><option>22:45</option><option>23:00</option><option>23:15</option><option>23:30</option><option>23:45</option></select></div>
+   <p class="s" id="mealMsg" aria-live="polite" style="color:var(--or);font-weight:700"></p>
+   <p class="s" data-i18n="mealLater">You can change these any time in Profile › My meal times.</p>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next data-i18n="next">Next</button></div>
+  </section>
+  <section class="step" data-step="8">
+   <p class="t" data-i18n="relT">Who should we tell if you miss a dose?</p>
+   <div class="relList" id="rels"></div>
+   <div class="addrow"><input type="text" id="rn" data-i18n-ph="namePh" data-i18n-aria="relName" placeholder="Name" aria-label="Relative's name"><select class="inp" id="rr" data-i18n-aria="relWho" aria-label="Relation"><option value="" data-i18n="relPick">Relation…</option><option value="r_wife" data-i18n="r_wife">Wife</option><option value="r_husband" data-i18n="r_husband">Husband</option><option value="r_son" data-i18n="r_son">Son</option><option value="r_daughter" data-i18n="r_daughter">Daughter</option><option value="r_sonil" data-i18n="r_sonil">Son-in-law</option><option value="r_daughteril" data-i18n="r_daughteril">Daughter-in-law</option><option value="r_grandson" data-i18n="r_grandson">Grandson</option><option value="r_granddaughter" data-i18n="r_granddaughter">Granddaughter</option><option value="r_brother" data-i18n="r_brother">Brother</option><option value="r_sister" data-i18n="r_sister">Sister</option><option value="r_nephew" data-i18n="r_nephew">Nephew</option><option value="r_niece" data-i18n="r_niece">Niece</option><option value="r_cousin" data-i18n="r_cousin">Cousin</option><option value="r_friend" data-i18n="r_friend">Friend</option><option value="r_neighbour" data-i18n="r_neighbour">Neighbour</option><option value="r_carer" data-i18n="r_carer">Caregiver</option><option value="r_other" data-i18n="r_other">Other</option></select></div>
+   <div class="addrow"><input type="tel" id="rp" data-i18n-ph="phonePh" data-i18n-aria="relPhone" placeholder="Phone" aria-label="Relative's phone"><button class="mini" id="radd" data-i18n-aria="addRel" aria-label="Add relative">+</button></div>
+   <div class="pills" role="group" data-i18n-aria="notify" aria-label="Notify after"><button class="pill" aria-pressed="false" data-d="15">15 min</button><button class="pill" aria-pressed="true" data-d="30">30 min</button><button class="pill" aria-pressed="false" data-d="60">60 min</button></div>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next data-i18n="next">Next</button></div>
+  </section>
+  <!-- 7 family access -->
+  <section class="step" data-step="9">
+   <p class="t" data-i18n="accT">What can your family see?</p>
+   <button class="choice" aria-pressed="false" data-acc="alerts"><span><b data-i18n="acc1">Alerts only</b><small data-i18n="acc1s">Told when you miss a dose. No history.</small></span></button>
+   <button class="choice" aria-pressed="true" data-acc="week"><span><b data-i18n="acc2">Alerts + last 7 days</b><small data-i18n="acc2s">Can check this week's doses.</small></span></button>
+   <button class="choice" aria-pressed="false" data-acc="full"><span><b data-i18n="acc3">Alerts + full history</b><small data-i18n="acc3s">Every dose, and can export it for your doctor.</small></span></button>
+   <p class="s" data-i18n="accS">Change it any time, for each person, in Family.</p>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next data-i18n="next">Next</button></div>
+  </section>
+  <!-- 8 activities -->
+  <section class="step" data-step="10">
+   <p class="t" data-i18n="actT">Any daily activities to remind you of?</p>
+   <p class="s" data-i18n="actS">We remind you every day at the time you pick.</p>
+   <div class="relList" id="actList" style="max-height:150px"></div>
+   <div class="addrow"><select class="inp" id="asel" data-i18n-aria="actName" aria-label="Activity"><option value="" data-i18n="actPick">Choose an activity…</option><option value="a_walk" data-i18n="a_walk">Walking</option><option value="a_physio" data-i18n="a_physio">Physio exercises</option><option value="a_breath" data-i18n="a_breath">Breathing exercise</option><option value="a_stretch" data-i18n="a_stretch">Stretching</option><option value="a_senam" data-i18n="a_senam">Senior exercise class (senam)</option><option value="a_taichi" data-i18n="a_taichi">Tai chi</option><option value="a_yoga" data-i18n="a_yoga">Yoga</option><option value="a_cycle" data-i18n="a_cycle">Cycling</option><option value="a_swim" data-i18n="a_swim">Swimming</option><option value="a_medit" data-i18n="a_medit">Meditation</option><option value="a_prayer" data-i18n="a_prayer">Prayer</option><option value="a_garden" data-i18n="a_garden">Gardening</option><option value="a_sing" data-i18n="a_sing">Singing</option><option value="a_read" data-i18n="a_read">Reading</option><option value="other" data-i18n="ownType">Other (type my own)</option></select><button class="mini" id="aadd" data-i18n-aria="addAct" aria-label="Add activity">+</button></div>
+   <input type="text" id="an" hidden data-i18n-ph="actOwnPh" placeholder="Type your activity" data-i18n-aria="actName" aria-label="Activity name">
+   <div class="chips2" id="actWhen" role="group" data-i18n-aria="when" aria-label="When?"><button class="chip" aria-pressed="true" data-i18n="morning">Morning</button><button class="chip" aria-pressed="false" data-i18n="afternoon">Afternoon</button><button class="chip" aria-pressed="false" data-i18n="evening">Evening</button></div>
+   <div class="chips2" id="dur" role="group" data-i18n-aria="howLong" aria-label="How long?"><button class="chip" aria-pressed="false" data-m="10">10 min</button><button class="chip" aria-pressed="true" data-m="15">15 min</button><button class="chip" aria-pressed="false" data-m="30">30 min</button></div>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next id="actNext">Next</button></div>
+  </section>
+  <!-- 11 family helper: invite code -->
+  <section class="step" data-step="15">
+   <p class="t" data-i18n="codeT">Enter your invite code</p>
+   <p class="s" data-i18n="codeS">It's in the message your family member sent you.</p>
+   <div><label for="myn" data-i18n="myName">Your name</label><input type="text" id="myn" autocomplete="name"></div>
+   <div><label for="code" data-i18n="codeL">Invite code</label><input type="text" id="code" value="" placeholder="7KX2-9Q" autocomplete="off" style="font-size:20px;font-weight:800;letter-spacing:.12em;text-align:center"></div>
+   <p class="s" data-i18n="codeNo">No code? Ask them to invite you from their app (Family tab).</p>
+   <p class="s" id="codeMsg" aria-live="polite" style="color:#15803d;font-weight:700"></p>
+   <div class="nav"><button class="btn g" id="codeBack" data-i18n="back">Back</button><button class="btn" id="codeJoin" data-i18n="join">Join</button></div>
+  </section>
+  <!-- 10 regular check-ups / therapy -->
+  <section class="step" data-step="11">
+   <p class="t" data-i18n="chkT">Any weekly check-ups or therapy?</p>
+   <p class="s" data-i18n="chkS">Repeats every week. We remind you the day before and 1 hour before.</p>
+   <div class="relList" id="chkList" style="max-height:110px"></div>
+   <div class="addrow"><select class="inp" id="csel" data-i18n-aria="chkType" aria-label="Type"><option value="" data-i18n="chkPick">Choose a type…</option><option value="c_physio" data-i18n="c_physio">Physiotherapy</option><option value="c_checkup" data-i18n="c_checkup">Doctor check-up</option><option value="c_lab" data-i18n="c_lab">Blood test (lab)</option><option value="c_dialysis" data-i18n="c_dialysis">Dialysis</option><option value="c_eye" data-i18n="c_eye">Eye check</option><option value="c_dental" data-i18n="c_dental">Dentist</option><option value="c_therapy" data-i18n="c_therapy">Speech / occupational therapy</option><option value="c_class" data-i18n="c_class">Exercise class / training</option><option value="other" data-i18n="ownType">Other (type my own)</option></select><button class="mini" id="cadd" data-i18n-aria="chkAdd" aria-label="Add check-up">+</button></div>
+   <input type="text" id="cOwn" hidden data-i18n-ph="chkOwnPh" placeholder="Type it, e.g. Hydrotherapy" data-i18n-aria="chkType" aria-label="Type">
+   <div class="drow" id="cDays" role="group" data-i18n-aria="whichDays" aria-label="Which days?"><button class="dchip" style="--c:#0f766e" aria-pressed="false" data-i18n="d_mon"></button><button class="dchip" style="--c:#047857" aria-pressed="false" data-i18n="d_tue"></button><button class="dchip" style="--c:#0e7490" aria-pressed="false" data-i18n="d_wed"></button><button class="dchip" style="--c:#155e75" aria-pressed="false" data-i18n="d_thu"></button><button class="dchip" style="--c:#3f6212" aria-pressed="false" data-i18n="d_fri"></button><button class="dchip" style="--c:#c2410c" aria-pressed="false" data-i18n="d_sat"></button><button class="dchip" style="--c:#b45309" aria-pressed="false" data-i18n="d_sun"></button></div>
+   <div class="trow2"><label class="lbl2" for="cTime" data-i18n="chkTime">Time</label><select class="inp" id="cTime"><option>06:00</option><option>06:30</option><option>07:00</option><option>07:30</option><option>08:00</option><option>08:30</option><option selected>09:00</option><option>09:30</option><option>10:00</option><option>10:30</option><option>11:00</option><option>11:30</option><option>12:00</option><option>12:30</option><option>13:00</option><option>13:30</option><option>14:00</option><option>14:30</option><option>15:00</option><option>15:30</option><option>16:00</option><option>16:30</option><option>17:00</option><option>17:30</option><option>18:00</option><option>18:30</option><option>19:00</option><option>19:30</option><option>20:00</option><option>20:30</option></select></div>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next id="chkNext">Skip</button></div>
+  </section>
+  <!-- 11 phone settings so alarms ring by themselves -->
+  <section class="step" data-step="12">
+   <p class="t" data-i18n="permT">Let your reminders ring</p>
+   <p class="s" data-i18n="permS">Your phone asks once. Then alarms ring by themselves, even when the app is closed.</p>
+   <button type="button" class="permAll" id="permAll" data-i18n="permAll">Allow all (recommended)</button>
+   <div class="perm" data-perm="pNotif"><span class="grow"><b data-i18n="pNotif"></b><small data-i18n="pNotifS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
+   <div class="perm" data-perm="pAlarm" hidden><span class="grow"><b data-i18n="pAlarm"></b><small data-i18n="pAlarmS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
+   <div class="perm" data-perm="pLock" hidden><span class="grow"><b data-i18n="pLock"></b><small data-i18n="pLockS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
+   <div class="perm" data-perm="pBatt" hidden><span class="grow"><b data-i18n="pBatt"></b><small data-i18n="pBattS"></small></span><button type="button" class="mini" data-i18n="allow">Allow</button></div>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next id="permNext">Next</button></div>
+  </section>
+  <!-- 13 ringtone -->
+  <section class="step" data-step="13">
+   <p class="t" data-i18n="ringT">Choose your alarm sound</p>
+   <p class="s" data-i18n="ringS">Tap ▶ to listen. Starts soft, gets louder.</p>
+   <div class="tones" id="tones" role="radiogroup" data-i18n-aria="ringT" aria-label="Alarm sound">
+    <div class="tone on" data-tone="chime"><button type="button" class="pick" role="radio" aria-checked="true"><b data-i18n="tChime">Gentle chime</b><small data-i18n="tChimeS">Soft bells · calm</small></button><button type="button" class="play" data-i18n-aria="preview" aria-label="Preview">▶</button></div>
+    <div class="tone" data-tone="gamelan"><button type="button" class="pick" role="radio" aria-checked="false"><b data-i18n="tGamelan">Gamelan</b><small data-i18n="tGamelanS">Javanese bronze melody</small></button><button type="button" class="play" data-i18n-aria="preview" aria-label="Preview">▶</button></div>
+    <div class="tone" data-tone="birds"><button type="button" class="pick" role="radio" aria-checked="false"><b data-i18n="tBirds">Morning birds</b><small data-i18n="tBirdsS">Cheerful chirps</small></button><button type="button" class="play" data-i18n-aria="preview" aria-label="Preview">▶</button></div>
+    <div class="tone" data-tone="bell"><button type="button" class="pick" role="radio" aria-checked="false"><b data-i18n="tBell">Classic alarm bell</b><small data-i18n="tBellS">Loudest · best if hearing is weak</small></button><button type="button" class="play" data-i18n-aria="preview" aria-label="Preview">▶</button></div>
+   </div>
+   <label class="chk" for="vib"><input type="checkbox" id="vib" checked><span data-i18n="vib">Vibrate too</span></label>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-next data-i18n="next">Next</button></div>
+  </section>
+  <!-- 14 done -->
+  <section class="step" data-step="14">
+   <p class="t" id="doneT"></p>
+   <p class="s" id="doneS"></p>
+   <p class="s" data-i18n="doneNext">Next: add your first medicine.</p>
+   <div class="nav"><button class="btn g" data-back data-i18n="back">Back</button><button class="btn" data-i18n="addMed">Add medicine</button></div>
+  </section>
+ </div>
+</div>
+
+
+</div>
+
+<script>
+const N=15;let step=0,rt='life',delay=30,lang='en';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const T={
+ en:{bubble:"Welcome! We're here to help.",langS:'You can change this later in Profile.',cont:'Continue',welT:"Hi, we're Dr. Hana and Nurse Tia.",welS1:"We'll set up your medicine reminders in 11 short steps, so you never miss a dose.",welS2:'Takes about 2 minutes.',start:"Let's start",back:'Back',next:'Next',nameT:"What's your name?",fullName:'Full name',birth:'Birthdate',age:a=>`You are ${a} years old`,ageBad:'Enter a valid birthdate',docT:'Who is your doctor?',docName:"Doctor's name",docPhone:'Phone / WhatsApp',sos:'Allow emergency WhatsApp call',cliT:'Where is the clinic?',cliAddr:'Address',cliEmail:'Email',cliS:'Optional. Used to open maps or email your log to the doctor.',cliName:'Clinic / hospital name',cliPhone:'Front desk phone',cliRec:'Patient no.',cliRecPh:'On your card',cliBpjs:'I use BPJS at this clinic',docSpec:'Specialty',sp_gp:'General practitioner',sp_int:'Internal medicine (Sp.PD)',sp_heart:'Heart (Sp.JP)',sp_nerve:'Nerves (Sp.N)',sp_lung:'Lungs (Sp.P)',sp_eye:'Eyes (Sp.M)',sp_other:'Other',docHours:'Practice days & hours',docHoursPh:'e.g. Mon & Thu, 16:00–20:00',optL:'(optional)',rtT:'How long is your routine?',temp:'Temporary',tempS:'Ends on a date, e.g. antibiotics',life:'Lifetime',lifeS:'Ongoing, e.g. blood pressure',endDate:'End date',relT:'Who should we tell if you miss a dose?',namePh:'Name',phonePh:'Phone',relName:"Relative's name",relPhone:"Relative's phone",addRel:'Add relative',notify:'Notify after',min:'min',finish:'Finish',invite:'Invite sent',doneT:n=>`All set, ${n}!`,doneS:(c,d,r)=>(c?`${c} relative${c==1?'':'s'} will be alerted ${d} min after a missed dose.`:'No relatives yet (add them later in Family).')+` Routine: ${r}.`,there:'there',doneNext:'Next: add your first medicine.',restart:'Restart',addMed:'Add medicine',locale:'en-GB'},
+ id:{bubble:'Selamat datang! Kami siap membantu.',langS:'Bisa diubah nanti di Profil.',cont:'Lanjutkan',welT:'Halo, kami dr. Hana dan Suster Tia.',welS1:'Kami akan menyiapkan pengingat obat Anda dalam 11 langkah singkat, agar tidak ada dosis yang terlewat.',welS2:'Hanya sekitar 2 menit.',start:'Ayo mulai',back:'Kembali',next:'Lanjut',nameT:'Siapa nama Anda?',fullName:'Nama lengkap',birth:'Tanggal lahir',age:a=>`Usia Anda ${a} tahun`,ageBad:'Masukkan tanggal lahir yang benar',docT:'Siapa dokter Anda?',docName:'Nama dokter',docPhone:'Telepon / WhatsApp',sos:'Izinkan panggilan darurat WhatsApp',cliT:'Di mana kliniknya?',cliAddr:'Alamat',cliEmail:'Email',cliS:'Opsional. Untuk membuka peta atau mengirim catatan ke dokter.',cliName:'Nama klinik / rumah sakit',cliPhone:'Telepon pendaftaran',cliRec:'No. rekam medis',cliRecPh:'Ada di kartu Anda',cliBpjs:'Saya pakai BPJS di klinik ini',docSpec:'Spesialisasi',sp_gp:'Dokter umum',sp_int:'Penyakit dalam (Sp.PD)',sp_heart:'Jantung (Sp.JP)',sp_nerve:'Saraf (Sp.N)',sp_lung:'Paru (Sp.P)',sp_eye:'Mata (Sp.M)',sp_other:'Lainnya',docHours:'Hari & jam praktik',docHoursPh:'mis. Sen & Kam, 16:00–20:00',optL:'(opsional)',rtT:'Berapa lama Anda minum obat?',temp:'Sementara',tempS:'Ada tanggal selesai, mis. antibiotik',life:'Seumur hidup',lifeS:'Terus-menerus, mis. darah tinggi',endDate:'Tanggal selesai',relT:'Siapa yang perlu kami kabari jika Anda lupa minum obat?',namePh:'Nama',phonePh:'Telepon',relName:'Nama kerabat',relPhone:'Telepon kerabat',addRel:'Tambah kerabat',notify:'Kabari setelah',min:'mnt',finish:'Selesai',invite:'Undangan terkirim',doneT:n=>`Semua siap, ${n}!`,doneS:(c,d,r)=>(c?`${c} kerabat akan dikabari ${d} menit setelah dosis terlewat.`:'Belum ada kerabat (bisa ditambah nanti di Keluarga).')+` Rutinitas: ${r}.`,there:'Anda',doneNext:'Berikutnya: tambahkan obat pertama Anda.',restart:'Ulangi',addMed:'Tambah obat',locale:'id-ID'}
+};
+Object.assign(T.en,{musOn:'Music',musOff:'Music off',ringT:'Choose your alarm sound',ringS:'Tap ▶ to listen. Starts soft, gets louder.',tChime:'Gentle chime',tChimeS:'Soft bells · calm',tGamelan:'Gamelan',tGamelanS:'Javanese bronze melody',tBirds:'Morning birds',tBirdsS:'Cheerful chirps',tBell:'Classic alarm bell',tBellS:'Loudest · best if hearing is weak',vib:'Vibrate too',preview:'Preview',music:'Background music',ringSum:n=>`Alarm sound: ${n}.`,permAll:'Allow all (recommended)',permAllOn:'✓ All allowed',selfie:'Add a selfie',selfieDone:'Looking good! Tap to retake',selfieS:'Optional · helps your family and doctor recognise you',roleT:'Who is this app for?',roleMe:'Me',roleMeS:'I take medicine and want reminders',roleFam:'Someone in my family',roleFamS:'I help them take their medicine',roleS:'You can do both later, for example look after a parent and track your own medicine.',codeT:'Enter your invite code',codeS:"It's in the message your family member sent you.",codeL:'Invite code',codeNo:'No code? Ask them to invite you from their app (Family tab).',join:'Join',joined:'Linked to Budi. Opening Family mode…',badCode:'Code should look like 7KX2-9Q.',whichDays:'Which days?',everyDay:'every day',d_mon:'Mon',d_tue:'Tue',d_wed:'Wed',d_thu:'Thu',d_fri:'Fri',d_sat:'Sat',d_sun:'Sun',accT:'What can your family see?',acc1:'Alerts only',acc1s:'Told when you miss a dose. No history.',acc2:'Alerts + last 7 days',acc2s:"Can check this week's doses.",acc3:'Alerts + full history',acc3s:'Every dose, and can export it for your doctor.',accS:'Change it any time, for each person, in Family.',actT:'Any daily activities to remind you of?',walk:'Walking',physio:'Physio',breath:'Breathing',medit:'Meditation',when:'When?',morning:'Morning',afternoon:'Afternoon',evening:'Evening',howLong:'How long? (minutes)',skip:'Skip',bIn:'breathe in',bOut:'breathe out',actSum:a=>`Daily activity reminders: ${a}.`,actS:'We remind you every day at the time you pick.',actPh:'e.g. Walking, Physio, Prayer',actName:'Activity name',addAct:'Add activity',saveAct:'Save activity',actEmpty:'',relEmpty:'No one added yet. Type a name and phone below.',saveRel:'Save changes',edit:'Edit',del:'Delete',addDoc:'+ Add doctor',newDoc:'New doctor',mealT:'When do you usually eat?',mealS:'Medicine reminders follow your meals. "After meal" reminders come 20 min after you start eating.',breakfast:'Breakfast',lunch:'Lunch',dinner:'Dinner',mFrom:'from',mTo:'until',mealLater:'You can change these any time in Profile › My meal times.',mealMoved:(n,v)=>`${n} end moved to ${v}: at least 30 min after the start.`,mealSum:a=>`Meals: ${a}.`,permT:'Let your reminders ring',permS:'Your phone asks once. Then alarms ring by themselves, even when the app is closed.',pNotif:'Notifications',pNotifS:'So reminders can appear',pAlarm:'Alarms & reminders',pAlarmS:'Rings at the exact time',pLock:'Show on lock screen',pLockS:'Full-screen alarm when locked',pBatt:'No battery limits',pBattS:'Stops the phone silencing Sehati',allow:'Allow',allowed:'✓ On',permLater:'Later',permWarn:'Some phone settings are still off: reminders may not ring. Turn them on in Profile › Phone settings.',docN:n=>`Doctor ${n}: `,addDocS:'+ Add',relPick:'Relation…',relWho:'Relation',r_wife:"Wife",r_husband:"Husband",r_son:"Son",r_daughter:"Daughter",r_sonil:"Son-in-law",r_daughteril:"Daughter-in-law",r_grandson:"Grandson",r_granddaughter:"Granddaughter",r_brother:"Brother",r_sister:"Sister",r_nephew:"Nephew",r_niece:"Niece",r_cousin:"Cousin",r_friend:"Friend",r_neighbour:"Neighbour",r_carer:"Caregiver",r_other:"Other",actPick:'Choose an activity…',ownType:'Other (type my own)',actOwnPh:'Type your activity',a_walk:"Walking",a_physio:"Physio exercises",a_breath:"Breathing exercise",a_stretch:"Stretching",a_senam:"Senior exercise class (senam)",a_taichi:"Tai chi",a_yoga:"Yoga",a_cycle:"Cycling",a_swim:"Swimming",a_medit:"Meditation",a_prayer:"Prayer",a_garden:"Gardening",a_sing:"Singing",a_read:"Reading",chkT:'Any weekly check-ups or therapy?',chkS:'Repeats every week. We remind you the day before and 1 hour before.',chkPick:'Choose a type…',chkType:'Check-up type',chkAdd:'Add check-up',chkOwnPh:'Type it, e.g. Hydrotherapy',chkTime:'Time',chkSum:a=>`Check-ups: ${a}.`,c_physio:"Physiotherapy",c_checkup:"Doctor check-up",c_lab:"Blood test (lab)",c_dialysis:"Dialysis",c_eye:"Eye check",c_dental:"Dentist",c_therapy:"Speech / occupational therapy",c_class:"Exercise class / training",docDel:'Remove this doctor',docsL:'Your doctors',remindMe:n=>`Remind me about ${n}`,min:'min',noAct:'No activity reminders (add them later in Profile).'});
+Object.assign(T.id,{musOn:'Musik',musOff:'Musik mati',ringT:'Pilih suara alarm',ringS:'Ketuk ▶. Mulai pelan, makin keras.',tChime:'Lonceng lembut',tChimeS:'Bunyi lonceng · tenang',tGamelan:'Gamelan',tGamelanS:'Melodi gamelan Jawa',tBirds:'Kicau burung pagi',tBirdsS:'Kicauan ceria',tBell:'Bel alarm klasik',tBellS:'Paling keras · untuk telinga lemah',vib:'Getar juga',preview:'Dengarkan',music:'Musik latar',ringSum:n=>`Suara alarm: ${n}.`,permAll:'Izinkan semua (disarankan)',permAllOn:'✓ Semua diizinkan',selfie:'Tambah swafoto',selfieDone:'Bagus! Ketuk untuk ganti',selfieS:'Opsional · agar keluarga dan dokter mengenali Anda',roleT:'Untuk siapa aplikasi ini?',roleMe:'Saya sendiri',roleMeS:'Saya minum obat dan ingin diingatkan',roleFam:'Anggota keluarga saya',roleFamS:'Saya membantu mereka minum obat',roleS:'Nanti bisa keduanya, misalnya menjaga orang tua sambil mencatat obat sendiri.',codeT:'Masukkan kode undangan',codeS:'Ada di pesan dari anggota keluarga Anda.',codeL:'Kode undangan',codeNo:'Belum punya kode? Minta mereka mengundang Anda dari aplikasinya (menu Keluarga).',join:'Gabung',joined:'Terhubung dengan Budi. Membuka mode Keluarga…',badCode:'Kode berbentuk seperti 7KX2-9Q.',whichDays:'Hari apa saja?',everyDay:'setiap hari',d_mon:'Sen',d_tue:'Sel',d_wed:'Rab',d_thu:'Kam',d_fri:'Jum',d_sat:'Sab',d_sun:'Min',accT:'Apa yang boleh dilihat keluarga?',acc1:'Hanya peringatan',acc1s:'Dikabari jika Anda lupa minum obat. Tanpa riwayat.',acc2:'Peringatan + 7 hari terakhir',acc2s:'Bisa melihat dosis minggu ini.',acc3:'Peringatan + seluruh riwayat',acc3s:'Semua dosis, dan bisa diekspor untuk dokter.',accS:'Bisa diubah kapan saja, per orang, di menu Keluarga.',actT:'Ada aktivitas harian yang perlu diingatkan?',walk:'Jalan kaki',physio:'Fisioterapi',breath:'Latihan napas',medit:'Meditasi',when:'Kapan?',morning:'Pagi',afternoon:'Siang',evening:'Malam',howLong:'Berapa lama? (menit)',skip:'Lewati',bIn:'tarik napas',bOut:'buang napas',actSum:a=>`Pengingat aktivitas harian: ${a}.`,actS:'Kami ingatkan setiap hari pada waktu yang Anda pilih.',actPh:'mis. Jalan kaki, Fisioterapi, Senam',actName:'Nama aktivitas',addAct:'Tambah aktivitas',saveAct:'Simpan aktivitas',actEmpty:'',relEmpty:'Belum ada. Ketik nama dan nomor di bawah.',saveRel:'Simpan perubahan',edit:'Ubah',del:'Hapus',addDoc:'+ Tambah dokter',newDoc:'Dokter baru',mealT:'Biasanya Anda makan jam berapa?',mealS:'Pengingat obat mengikuti jam makan. Pengingat "sesudah makan" datang 20 menit setelah Anda mulai makan.',breakfast:'Sarapan',lunch:'Makan siang',dinner:'Makan malam',mFrom:'mulai',mTo:'sampai',mealLater:'Bisa diubah kapan saja di Profil › Jam makan saya.',mealMoved:(n,v)=>`Jam selesai ${n} diubah ke ${v}: minimal 30 menit setelah mulai.`,mealSum:a=>`Jam makan: ${a}.`,permT:'Agar pengingat berbunyi',permS:'Ponsel hanya bertanya sekali. Setelah itu alarm berbunyi sendiri, walau aplikasi tertutup.',pNotif:'Notifikasi',pNotifS:'Agar pengingat bisa muncul',pAlarm:'Alarm & pengingat',pAlarmS:'Berbunyi tepat waktu',pLock:'Tampil di layar kunci',pLockS:'Alarm layar penuh saat terkunci',pBatt:'Tanpa batasan baterai',pBattS:'Agar ponsel tidak membungkam Sehati',allow:'Izinkan',allowed:'✓ Aktif',permLater:'Nanti',permWarn:'Beberapa pengaturan ponsel masih mati: pengingat mungkin tidak berbunyi. Aktifkan di Profil › Pengaturan ponsel.',docN:n=>`Dokter ${n}: `,addDocS:'+ Tambah',relPick:'Hubungan…',relWho:'Hubungan',r_wife:"Istri",r_husband:"Suami",r_son:"Anak laki-laki",r_daughter:"Anak perempuan",r_sonil:"Menantu laki-laki",r_daughteril:"Menantu perempuan",r_grandson:"Cucu laki-laki",r_granddaughter:"Cucu perempuan",r_brother:"Saudara laki-laki",r_sister:"Saudara perempuan",r_nephew:"Keponakan laki-laki",r_niece:"Keponakan perempuan",r_cousin:"Sepupu",r_friend:"Teman",r_neighbour:"Tetangga",r_carer:"Pendamping / perawat",r_other:"Lainnya",actPick:'Pilih aktivitas…',ownType:'Lainnya (ketik sendiri)',actOwnPh:'Ketik aktivitas Anda',a_walk:"Jalan kaki",a_physio:"Latihan fisioterapi",a_breath:"Latihan pernapasan",a_stretch:"Peregangan",a_senam:"Senam lansia",a_taichi:"Tai chi",a_yoga:"Yoga",a_cycle:"Bersepeda",a_swim:"Berenang",a_medit:"Meditasi",a_prayer:"Doa / ibadah",a_garden:"Berkebun",a_sing:"Bernyanyi",a_read:"Membaca",chkT:'Ada kontrol atau terapi mingguan?',chkS:'Diulang setiap minggu. Kami ingatkan sehari sebelumnya dan 1 jam sebelumnya.',chkPick:'Pilih jenis…',chkType:'Jenis kontrol',chkAdd:'Tambah kontrol',chkOwnPh:'Ketik, mis. Hidroterapi',chkTime:'Jam',chkSum:a=>`Kontrol: ${a}.`,c_physio:"Fisioterapi",c_checkup:"Kontrol ke dokter",c_lab:"Cek darah (lab)",c_dialysis:"Cuci darah",c_eye:"Periksa mata",c_dental:"Dokter gigi",c_therapy:"Terapi wicara / okupasi",c_class:"Kelas latihan",docDel:'Hapus dokter ini',docsL:'Dokter Anda',remindMe:n=>`Ingatkan saya: ${n}`,min:'menit',noAct:'Tanpa pengingat aktivitas (bisa ditambah nanti di Profil).'});
+const t=k=>T[lang][k];
+const rels=[];var relEdit=-1,docCur=0,docs=[{n:'',sp:0,p:'',sos:true}],acts=[],actEdit=-1,actW=0,actM=15,chks=[],chkEdit=-1,cDays=[],permOn=new Set();
+$('#dots').innerHTML='<i></i>'.repeat(N-1);
+function tick(){const d=new Date();$('#date').textContent=d.toLocaleDateString(t('locale'),{weekday:'short',day:'numeric',month:'short',year:'numeric'});$('#clock').textContent=d.toLocaleTimeString(t('locale'),{hour:'2-digit',minute:'2-digit'});$('#calDay').textContent=d.getDate();$('#calPrevDay').textContent=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1).getDate()}
+tick();setInterval(tick,1000);
+function setLang(l){lang=l;$('#phone').lang=l;
+ $$('[data-i18n]').forEach(e=>e.textContent=t(e.dataset.i18n));
+ $$('[data-i18n-ph]').forEach(e=>e.placeholder=t(e.dataset.i18nPh));
+ $$('[data-i18n-aria]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.i18nAria)));
+ $$('.pill').forEach(p=>p.textContent=`${p.dataset.d} ${t('min')}`);
+ $$('[data-lang]').forEach(c=>c.setAttribute('aria-pressed',c.dataset.lang===l));
+ tick();updAge();drawRels();drawDocs();updAct();updChk();updPerm();mealLabels()}
+function ageOf(v){if(!v)return null;const b=new Date(v),n=new Date();if(isNaN(b)||b>n)return null;let a=n.getFullYear()-b.getFullYear();if(n.getMonth()<b.getMonth()||(n.getMonth()==b.getMonth()&&n.getDate()<b.getDate()))a--;return a}
+function updAge(){const a=ageOf($('#bd').value);$('#age').textContent=a==null?t('ageBad'):t('age')(a);$('#n1').disabled=a==null||!$('#nm').value.trim()}
+$('#bd').addEventListener('input',updAge);$('#nm').addEventListener('input',updAge);
+function show(i){step=i===15?15:Math.max(0,Math.min(N-1,i));$$('.step').forEach(s=>s.classList.toggle('on',+s.dataset.step===step));$('#stage').className='stage st-'+step;const prog=step===15?2:step;$$('#dots i').forEach((d,k)=>d.classList.toggle('on',k<prog));
+ if(step===14){const first=$('#nm').value.trim().split(' ')[0]||t('there');$('#doneT').textContent=t('doneT')(first);$('#doneS').textContent=t('doneS')(rels.length,delay,rt=='life'?t('life').toLowerCase():t('temp').toLowerCase())+" "+mealSummary()+" "+actSummary()+chkSummary()+" "+t("ringSum")(t({chime:"tChime",gamelan:"tGamelan",birds:"tBirds",bell:"tBell"}[toneSel]))+(permOn.size<4?" "+t("permWarn"):"");confetti()}
+ const f=document.querySelector('.step.on input');if(f&&step)f.focus({preventScroll:true})}
+$$('[data-next]').forEach(b=>b.onclick=()=>show(step+1));$$('[data-back]').forEach(b=>b.onclick=()=>show(step-1));document.addEventListener('obrestart',()=>show(0));
+$$('[data-lang]').forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+$$('[data-rt]').forEach(b=>b.onclick=()=>{rt=b.dataset.rt;$$('[data-rt]').forEach(c=>c.setAttribute('aria-pressed',c===b));$('#endWrap').hidden=rt!=='temp'});
+$$('.pill').forEach(b=>b.onclick=()=>{delay=+b.dataset.d;$$('.pill').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+// one row style for relatives and activities: tap ✎ to load it into the form, ✕ to delete
+function itemRow(ic,b,sub,edit,del,on){const d=document.createElement('div');d.className='rel'+(on?' editing':'');
+ const i=document.createElement('span');i.className='ic';i.textContent=ic;
+ const tx=document.createElement('span');tx.className='grow';const nb=document.createElement('div');nb.className='b';nb.textContent=b;const ps=document.createElement('div');ps.className='s';ps.textContent=sub;tx.append(nb,ps);
+ const e=document.createElement('button');e.type='button';e.className='rb';e.textContent='✎';e.setAttribute('aria-label',t('edit')+' '+b);e.onclick=edit;
+ const x=document.createElement('button');x.type='button';x.className='rb del';x.textContent='✕';x.setAttribute('aria-label',t('del')+' '+b);x.onclick=del;
+ d.append(i,tx,e,x);return d}
+function emptyEl(k){const p=document.createElement('p');p.className='s empty';p.textContent=t(k);return p}
+function drawRels(){const L=$('#rels');L.innerHTML='';if(!rels.length)L.append(emptyEl('relEmpty'));
+ rels.forEach((r,i)=>L.append(itemRow(r.n[0].toUpperCase(),r.n+(r.r?' · '+t(r.r):''),r.p,()=>{relEdit=i;$('#rn').value=r.n;$('#rp').value=r.p;$('#rr').value=r.r||'';drawRels();$('#rn').focus()},()=>{rels.splice(i,1);if(relEdit===i){relEdit=-1;$('#rn').value=$('#rp').value=$('#rr').value=''}else if(relEdit>i)relEdit--;drawRels()},i===relEdit)));
+ $('#radd').textContent=relEdit<0?'+':'✓';$('#radd').setAttribute('aria-label',t(relEdit<0?'addRel':'saveRel'))}
+function addRel(){const n=$('#rn').value.trim(),p=$('#rp').value.trim();if(!n||!/^[+\d][\d\s-]{6,}$/.test(p)){(n?$('#rp'):$('#rn')).focus();return false}
+ const r=$('#rr').value;if(relEdit<0)rels.push({n,p,r});else rels[relEdit]={n,p,r};relEdit=-1;$('#rn').value=$('#rp').value=$('#rr').value='';drawRels();return true}
+$('#radd').onclick=addRel;
+// typed but not added yet? Next adds it (runs before the Next handler: capture phase)
+$('[data-step="8"]').addEventListener('click',e=>{if(e.target.closest('[data-next]')&&$('#rn').value.trim()&&!addRel()){e.stopPropagation()}},true);
+// doctors: tabs on top, one form below; "+ Add doctor" starts a new one
+function docLoad(){const d=docs[docCur];$('#dn').value=d.n;$('#dsp').selectedIndex=d.sp;$('#dp').value=d.p;$('#sos').checked=d.sos}
+function docRead(){docs[docCur]={n:$('#dn').value.trim(),sp:$('#dsp').selectedIndex,p:$('#dp').value.trim(),sos:$('#sos').checked}}
+function drawDocs(){const S=$('#docSel');S.innerHTML='';$('#docDel').hidden=S.hidden=docs.length<2;$('#docTitle').hidden=!S.hidden;
+ docs.forEach((d,i)=>{const o=document.createElement('option');o.value=i;o.textContent=(i+1)+'. '+(d.n.replace(/,.*$/,'').replace(/^(dr\.? ?)?(\S+).*$/i,(m,p,w)=>(p?'dr. ':'')+w)||t('newDoc'));S.append(o)});S.value=docCur}
+$('#docSel').onchange=()=>{docRead();docCur=+$('#docSel').value;docLoad();drawDocs()};
+$('#docAdd').onclick=()=>{docRead();docs.push({n:'',sp:0,p:'',sos:true});docCur=docs.length-1;docLoad();drawDocs();$('#dn').focus()};
+$('#docDel').onclick=()=>{docs.splice(docCur,1);docCur=Math.max(0,docCur-1);docLoad();drawDocs()};
+['#dn','#dsp','#dp','#sos'].forEach(q=>$(q).addEventListener('input',()=>{docRead();drawDocs()}));
+function confetti(){const c=$('#confetti');c.innerHTML='';const cols=['#0f766e','#c2410c','#5eb8a6','#f59e0b','#15803d'];for(let i=0;i<18;i++){const e=document.createElement('i');e.style.left=(i*16+4)+'px';e.style.background=cols[i%5];e.style.animationDelay=(i%6)*.3+'s';c.append(e)}}
+// family access (single choice)
+$$('[data-acc]').forEach(b=>b.onclick=()=>$$('[data-acc]').forEach(c=>c.setAttribute('aria-pressed',c===b)));
+// activities: multi-select activities and times, single duration; Next reads "Skip" when nothing is picked
+const pressed=s=>$$(s).filter(b=>b.getAttribute('aria-pressed')==='true');
+// activities: pick from the list, or "Other" to type your own; reminded every day
+const AW=['morning','afternoon','evening'];
+const actName=a=>a.k?t(a.k):a.n;
+function updAct(){if(!acts)return;const L=$('#actList');L.innerHTML='';
+ acts.forEach((a,i)=>{const nm=actName(a);L.append(itemRow(nm[0].toUpperCase(),nm,t(AW[a.w])+' · '+a.m+' '+t('min'),()=>{actEdit=i;$('#asel').value=a.k||'other';$('#an').value=a.k?'':a.n;actW=a.w;actM=a.m;updAct()},()=>{acts.splice(i,1);if(actEdit===i){actEdit=-1;$('#asel').value='';$('#an').value=''}else if(actEdit>i)actEdit--;updAct()},i===actEdit))});
+ $('#an').hidden=$('#asel').value!=='other';
+ $$('#actWhen .chip').forEach((b,i)=>b.setAttribute('aria-pressed',i===actW));
+ $$('#dur .chip').forEach(b=>{b.setAttribute('aria-pressed',+b.dataset.m===actM);b.textContent=b.dataset.m+' '+t('min')});
+ $('#aadd').textContent=actEdit<0?'+':'✓';$('#aadd').setAttribute('aria-label',t(actEdit<0?'addAct':'saveAct'));
+ $('#actNext').textContent=t(acts.length||$('#asel').value?'next':'skip')}
+function addAct(){const v=$('#asel').value;if(!v){$('#asel').focus();return}
+ let a;if(v==='other'){const n=$('#an').value.trim();if(!n){$('#an').focus();return}a={n,w:actW,m:actM}}else a={k:v,w:actW,m:actM};
+ if(actEdit<0)acts.push(a);else acts[actEdit]=a;actEdit=-1;$('#asel').value='';$('#an').value='';updAct()}
+$('#aadd').onclick=addAct;$('#an').addEventListener('keydown',e=>{if(e.key==='Enter')addAct()});
+$('#asel').onchange=()=>{updAct();if($('#asel').value==='other')$('#an').focus()};
+$$('#actWhen .chip').forEach((b,i)=>b.onclick=()=>{actW=i;updAct()});
+$$('#dur .chip').forEach(b=>b.onclick=()=>{actM=+b.dataset.m;updAct()});
+$('[data-step="10"]').addEventListener('click',e=>{if(e.target.closest('[data-next]')&&$('#asel').value&&($('#asel').value!=='other'||$('#an').value.trim()))addAct()},true);
+// check-ups: type (list or own), weekly days, time; ✎ edits, ✕ deletes
+const chkName=c=>c.k?t(c.k):c.n,DAYK=["d_mon","d_tue","d_wed","d_thu","d_fri","d_sat","d_sun"];
+const chkWhen=c=>c.d.map(i=>t(DAYK[i])).join(', ')+' · '+c.tm;
+function updChk(){if(!chks)return;const L=$('#chkList');L.innerHTML='';
+ chks.forEach((c,i)=>{const nm=chkName(c);L.append(itemRow(nm[0].toUpperCase(),nm,chkWhen(c),()=>{chkEdit=i;$('#csel').value=c.k||'other';$('#cOwn').value=c.k?'':c.n;cDays=c.d.slice();$('#cTime').value=c.tm;updChk()},()=>{chks.splice(i,1);if(chkEdit===i){chkEdit=-1;$('#csel').value='';$('#cOwn').value='';cDays=[]}else if(chkEdit>i)chkEdit--;updChk()},i===chkEdit))});
+ $('#cOwn').hidden=$('#csel').value!=='other';
+ $$('#cDays .dchip').forEach((b,i)=>b.setAttribute('aria-pressed',cDays.includes(i)));
+ $('#cadd').textContent=chkEdit<0?'+':'✓';$('#cadd').setAttribute('aria-label',t(chkEdit<0?'chkAdd':'saveAct'));
+ $('#chkNext').textContent=t(chks.length||$('#csel').value?'next':'skip')}
+function addChk(){const v=$('#csel').value;if(!v){$('#csel').focus();return false}
+ const own=$('#cOwn').value.trim();if(v==='other'&&!own){$('#cOwn').focus();return false}
+ if(!cDays.length){$('#cDays .dchip').focus();$('#cDays').classList.add('need');setTimeout(()=>$('#cDays').classList.remove('need'),900);return false}
+ const c={d:cDays.slice().sort(),tm:$('#cTime').value};if(v==='other')c.n=own;else c.k=v;
+ if(chkEdit<0)chks.push(c);else chks[chkEdit]=c;chkEdit=-1;$('#csel').value='';$('#cOwn').value='';cDays=[];updChk();return true}
+$('#cadd').onclick=addChk;$('#csel').onchange=()=>{updChk();if($('#csel').value==='other')$('#cOwn').focus()};
+$$('#cDays .dchip').forEach((b,i)=>b.onclick=()=>{const k=cDays.indexOf(i);k<0?cDays.push(i):cDays.splice(k,1);updChk()});
+$('[data-step="11"]').addEventListener('click',e=>{if(e.target.closest('[data-next]')&&$('#csel').value&&!addChk())e.stopPropagation()},true);
+function chkSummary(){return chks.length?' '+t('chkSum')(chks.map(c=>chkName(c)+' ('+chkWhen(c)+')').join('; ')):''}
+// phone settings: in the real app each "Allow" opens Android's own pop-up or settings page
+function updPerm(){if(!permOn)return;$$('.perm').forEach(p=>{const on=permOn.has(p.dataset.perm);p.classList.toggle('on',on);p.querySelector('.mini').textContent=on?t('allowed'):t('allow')});
+ $('#permNext').textContent=t(permOn.size===1?'next':'permLater');const pa=$('#permAll');pa.classList.toggle('on',permOn.size===1);pa.textContent=t(permOn.size===1?'permAllOn':'permAll')}
+$('#permAll').onclick=()=>{$$('.perm').forEach(p=>permOn.add(p.dataset.perm));updPerm()};
+$$('.perm .mini').forEach(b=>b.onclick=()=>{permOn.add(b.closest('.perm').dataset.perm);updPerm()});
+// meal times: end must be at least 30 min after start (end moves forward, with a note)
+const tmin=v=>{const [h,m]=v.split(':').map(Number);return h*60+m},tstr=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+function mealLabels(){$$('.mrow').forEach(r=>{const n=r.querySelector('b').textContent;r.querySelector('[data-k=from]').setAttribute('aria-label',n+' '+t('mFrom'));r.querySelector('[data-k=to]').setAttribute('aria-label',n+' '+t('mTo'))})}
+$$('.mrow select').forEach(sl=>sl.onchange=()=>{const r=sl.closest('.mrow'),a=r.querySelector('[data-k=from]'),b=r.querySelector('[data-k=to]');$('#mealMsg').textContent='';
+ if(tmin(b.value)<tmin(a.value)+30){const nv=tstr(Math.min(tmin(a.value)+30,23*60+45));b.value=nv;$('#mealMsg').textContent=t('mealMoved')(r.querySelector('b').textContent,nv)}});
+function mealSummary(){return t('mealSum')($$('.mrow').map(r=>r.querySelector('b').textContent.toLowerCase()+' '+r.querySelector('[data-k=from]').value).join(', '))}
+function actSummary(){return acts.length?t('actSum')(acts.map(a=>actName(a)+' ('+t(AW[a.w]).toLowerCase()+', '+a.m+' '+t('min')+')').join('; ')):t('noAct')}
+
+// role: patient continues onboarding, family helper goes to the invite code
+let role='me';
+$$('[data-role]').forEach(b=>b.onclick=()=>{role=b.dataset.role;$$('[data-role]').forEach(c=>c.setAttribute('aria-pressed',c===b))});
+$('#roleNext').onclick=()=>show(role==='me'?2:15);
+$('#codeBack').onclick=()=>show(1);
+$('#codeJoin').onclick=()=>{const ok=/^[A-Z0-9]{4}-?[A-Z0-9]{2,3}$/i.test($('#code').value.trim());$('#codeMsg').style.color=ok?'#15803d':'#c2410c';$('#codeMsg').textContent=t(ok?'joined':'badCode');if(ok)$('#phone').dispatchEvent(new CustomEvent('familyjoin',{bubbles:true}))};
+Object.assign(T.en,{myName:'Your name',permS:'Allow notifications so your medicine reminders can pop up.',saving:'Saving…',needName:'Please type your name.',noCode:'Code not found. Check it with your family member.',joinedN:n=>'Linked to '+n+'. Opening Family mode…'});
+Object.assign(T.id,{myName:'Nama Anda',permS:'Izinkan notifikasi agar pengingat obat bisa muncul.',saving:'Menyimpan…',needName:'Ketik nama Anda.',noCode:'Kode tidak ditemukan. Cek lagi dengan keluarga Anda.',joinedN:n=>'Terhubung dengan '+n+'. Membuka mode Keluarga…'});
+setLang(/^id/i.test(navigator.language)?'id':'en');
+(function(){
+ // already set up on this phone? go straight to the app
+ if(localStorage.getItem('sehati.ready'))location.replace('./');
+ // selfie: front camera, shrunk to 256 px so it fits in the profile row
+ let photo=null;const sb=$('#selfie'),inp=$('#selfieIn'),lbl=$('#sfT');
+ const upd=()=>{const on=!!photo;sb.setAttribute('aria-pressed',on);sb.classList.toggle('real',on);sb.querySelector('img').src=photo||'';lbl.dataset.i18n=on?'selfieDone':'selfie';lbl.textContent=t(lbl.dataset.i18n);sb.setAttribute('aria-label',lbl.textContent)};
+ sb.addEventListener('click',e=>{e.stopImmediatePropagation();inp.click()},true);
+ inp.onchange=()=>{const f=inp.files[0];if(!f)return;const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),z=256,k=Math.min(im.width,im.height);c.width=c.height=z;c.getContext('2d').drawImage(im,(im.width-k)/2,(im.height-k)/2,k,k,0,0,z,z);photo=c.toDataURL('image/jpeg',.8);URL.revokeObjectURL(im.src);upd();document.dispatchEvent(new CustomEvent('selfie',{detail:true}))};im.src=URL.createObjectURL(f);inp.value=''};
+ // notifications: the browser's own question
+ const ask=async()=>{if('Notification' in window){try{await Notification.requestPermission()}catch(e){}}permOn.add('pNotif');updPerm()};
+ $('#permAll').onclick=ask;$('[data-perm=pNotif] .mini').onclick=ask;
+ if(window.Notification&&Notification.permission==='granted'){permOn.add('pNotif');updPerm()}
+ const msg=(el,txt,bad)=>{el.textContent=txt;el.classList.toggle('err',!!bad)};
+ // finish: save everything, then open the app on "Add medicine"
+ const fin=$('[data-step="14"] .btn:not([data-back])');
+ fin.addEventListener('click',async()=>{fin.disabled=true;msg($('#doneS'),t('saving'));
+  try{const {sb,session}=await import('./sb.js');await session();docRead();
+   const meals={};$$('.mrow').forEach(r=>meals[r.dataset.meal]=[r.querySelector('[data-k=from]').value,r.querySelector('[data-k=to]').value]);
+   const acc=$('[data-acc][aria-pressed=true]');
+   const row={name:$('#nm').value.trim(),birthdate:$('#bd').value||null,photo,lang,role:'me',meals,
+    doctors:docs.filter(d=>d.n).map(d=>({n:d.n,sp:$('#dsp').options[d.sp].textContent,p:d.p,sos:d.sos})),
+    clinic:{name:$('#cn').value.trim(),addr:$('#ca').value.trim(),email:$('#ce').value.trim()},
+    routine:{type:rt,end:rt==='temp'?($('#ed').value||null):null},relatives:rels,notify_after:delay,
+    family_access:acc?acc.dataset.acc:'week',activities:acts.map(a=>({...a,label:actName(a)})),checkups:chks.map(c=>({...c,label:chkName(c)})),tone:toneSel,vibrate:$('#vib').checked};
+   const r=await sb.from('profiles').upsert(row);if(r.error)throw r.error;
+   localStorage.setItem('sehati.ready','1');location.replace('./#add')}
+  catch(e){fin.disabled=false;msg($('#doneS'),e.message||String(e),true)}});
+ // family helper: link with the code, then open Family
+ $('#codeJoin').onclick=async()=>{const m=$('#codeMsg'),name=$('#myn').value.trim(),code=$('#code').value.trim();
+  if(!name){msg(m,t('needName'),true);$('#myn').focus();return}
+  if(!/^[A-Z0-9]{4}-?[A-Z0-9]{2,3}$/i.test(code)){msg(m,t('badCode'),true);return}
+  $('#codeJoin').disabled=true;msg(m,t('saving'));
+  try{const {sb,session}=await import('./sb.js');await session();
+   const p=await sb.from('profiles').upsert({name,lang,role:'fam'});if(p.error)throw p.error;
+   const r=await sb.rpc('join_family',{code,my_name:name});if(r.error)throw r.error;
+   if(!r.data){msg(m,t('noCode'),true);$('#codeJoin').disabled=false;return}
+   msg(m,t('joinedN')(r.data));localStorage.setItem('sehati.ready','1');setTimeout(()=>location.replace('./#family'),1200)}
+  catch(e){$('#codeJoin').disabled=false;msg(m,e.message||String(e),true)}};
+})();
+
+
+(function(){const tag=document.querySelector('.prop-tag'),tn=document.getElementById('tagName'),nm=document.getElementById('nm');
+ const upd=()=>{tn.textContent=(nm.value.trim().split(' ')[0]||'…').slice(0,9);const w=Math.min(tn.getComputedTextLength?tn.getComputedTextLength():40,60);tag.style.setProperty('--tw',(w+2)+'px');tag.querySelector('.typ').setAttribute('width',w+4)};
+ nm.addEventListener('input',upd);setTimeout(upd,50);document.addEventListener('selfie',e=>tag.classList.toggle('has',e.detail))})();
+// ---- sound: everything is synthesised with Web Audio (no audio files) ----
+var toneSel='chime';
+(function(){let ac=null,master=null,bgGain=null,bgTimer=null,bgOn=true,prevStop=null,prevBtn=null;
+ const A=()=>{if(!ac){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;ac=new C();master=ac.createGain();master.gain.value=.9;master.connect(ac.destination);bgGain=ac.createGain();bgGain.gain.value=0;const lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=1100;bgGain.connect(lp);lp.connect(master)}if(ac.state==='suspended')ac.resume();return ac};
+ // one soft note: sine + quiet overtone, slow attack/decay
+ function note(out,f,t0,dur,vol,type){const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(vol,t0+Math.min(.08,dur/4));g.gain.exponentialRampToValueAtTime(.0008,t0+dur);o.connect(g);g.connect(out);o.start(t0);o.stop(t0+dur+.05)}
+ // background: slow C-major pentatonic melody over soft pad chords, ~66 bpm, loops every 16 beats
+ const BGV=.12,B=60/66,MEL=[[0,'E5',2],[2,'G5',1],[3,'A5',1],[4,'G5',2],[6,'E5',2],[8,'D5',2],[10,'E5',1],[11,'G5',1],[12,'C5',3],[15,'D5',1]],
+  PAD=[[0,['C4','E4','G4']],[4,['A3','C4','E4']],[8,['F3','A3','C4']],[12,['G3','B3','D4']]],
+  HZ=n=>{const k={C:0,D:2,E:4,F:5,G:7,A:9,B:11}[n[0]],o=+n.slice(1);return 440*Math.pow(2,(k+12*(o+1)-69)/12)};
+ function bar(t0){MEL.forEach(([b,n,d])=>note(bgGain,HZ(n),t0+b*B,d*B*1.6,.1));PAD.forEach(([b,ch])=>ch.forEach(n=>note(bgGain,HZ(n),t0+b*B,4*B*1.1,.03,'sine')))}
+ function bgStart(){if(!A()||bgTimer)return;bgGain.gain.cancelScheduledValues(ac.currentTime);bgGain.gain.linearRampToValueAtTime(BGV,ac.currentTime+4);let t=ac.currentTime+.1;bar(t);t+=16*B;bgTimer=setInterval(()=>{if(t-ac.currentTime<2){bar(t);t+=16*B}},500)}
+ function bgStop(){if(!ac||!bgTimer)return;clearInterval(bgTimer);bgTimer=null;bgGain.gain.cancelScheduledValues(ac.currentTime);bgGain.gain.setValueAtTime(bgGain.gain.value,ac.currentTime);bgGain.gain.linearRampToValueAtTime(0,ac.currentTime+.6)}
+ const duck=on=>{if(ac&&bgTimer){bgGain.gain.cancelScheduledValues(ac.currentTime);bgGain.gain.linearRampToValueAtTime(on?0:BGV,ac.currentTime+(on?.3:1.5))}};
+ // ringtones (3 s previews)
+ const TONES={
+  chime:(o,t)=>[0,.5,1,1.5,2].forEach((d,i)=>note(o,[1047,1319,1568,1319,2093][i],t+d,1.4,.35)),
+  gamelan:(o,t)=>[[0,587],[.35,659],[.7,784],[1.05,880],[1.4,784],[1.75,659],[2.1,587],[2.45,523]].forEach(([d,f])=>{note(o,f,t+d,1.1,.32,'triangle');note(o,f*2.76,t+d,.4,.06)}),
+  birds:(o,t)=>{[0,.18,.7,.88,1.5,1.68,2.2,2.38].forEach(d=>{const x=ac.createOscillator(),g=ac.createGain();x.frequency.setValueAtTime(2600,t+d);x.frequency.exponentialRampToValueAtTime(4200,t+d+.08);x.frequency.exponentialRampToValueAtTime(3000,t+d+.14);g.gain.setValueAtTime(0,t+d);g.gain.linearRampToValueAtTime(.18,t+d+.02);g.gain.exponentialRampToValueAtTime(.001,t+d+.15);x.connect(g);g.connect(o);x.start(t+d);x.stop(t+d+.2)})},
+  bell:(o,t)=>{for(let i=0;i<24;i++){if(i%8>5)continue;note(o,i%2?1760:1480,t+i*.11,.1,.22,'square')}}};
+ function preview(k,btn){if(!A())return;stopPreview();duck(true);const g=ac.createGain(),t0=ac.currentTime+.05;g.connect(master);g.gain.setValueAtTime(.02,t0);g.gain.exponentialRampToValueAtTime(1,t0+5);TONES[k](g,t0);TONES[k](g,t0+3);
+  btn.classList.add('on');btn.textContent='■';prevBtn=btn;const tm=setTimeout(stopPreview,6200);prevStop=()=>{clearTimeout(tm);g.gain.setValueAtTime(g.gain.value,ac.currentTime);g.gain.linearRampToValueAtTime(0,ac.currentTime+.1);setTimeout(()=>g.disconnect(),200)};if(navigator.vibrate&&$('#vib').checked)navigator.vibrate([400,200,400])}
+ function stopPreview(){if(prevStop){prevStop();prevStop=null}if(prevBtn){prevBtn.classList.remove('on');prevBtn.textContent='▶';prevBtn=null;duck(false)}}
+ $$('.tone').forEach(row=>{row.querySelector('.pick').onclick=()=>{toneSel=row.dataset.tone;$$('.tone').forEach(r=>{r.classList.toggle('on',r===row);r.querySelector('.pick').setAttribute('aria-checked',r===row)})};
+  row.querySelector('.play').onclick=e=>{const b=e.currentTarget;if(b===prevBtn){stopPreview();return}row.querySelector('.pick').click();preview(row.dataset.tone,b)}});
+ // background music: starts with the first tap (browsers block sound before that), mute button in the status bar
+ const mus=$('#mus');mus.onclick=e=>{e.stopPropagation();bgOn=!bgOn;mus.setAttribute('aria-pressed',bgOn);const ml=$('#musL');ml.dataset.i18n=bgOn?'musOn':'musOff';ml.textContent=t(ml.dataset.i18n);bgOn?bgStart():bgStop()};
+ let finished=false;$$('[data-step="14"] .btn:not([data-back])').forEach(b=>b.addEventListener('click',()=>{finished=true;bgStop()}));document.addEventListener('obrestart',()=>finished=false);
+ $('#phone').addEventListener('click',()=>{if(bgOn&&!finished&&$('#phone').offsetParent)bgStart()});
+ // stop when onboarding is hidden (prototype moved to another screen)
+ setInterval(()=>{if(!$('#phone').offsetParent){bgStop();stopPreview()}},700);
+})();
+// optional selfie on the name step: tap = front camera (demo: sample photo), tap again = remove
+(function(){const t2=k=>T[lang][k];const b=document.getElementById('selfie'),t=document.getElementById('sfT');const upd=()=>{const on=b.getAttribute('aria-pressed')==='true';t.dataset.i18n=on?'selfieDone':'selfie';t.textContent=t2(t.dataset.i18n);b.setAttribute('aria-label',t.textContent)};
+ b.onclick=()=>{b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')!=='true');upd();document.dispatchEvent(new CustomEvent('selfie',{detail:b.getAttribute('aria-pressed')==='true'}))};upd()})();
+</script>
+</body>
+</html>

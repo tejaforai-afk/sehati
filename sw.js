@@ -9,6 +9,8 @@ self.addEventListener('fetch', e => {
 // Pop-up from the push sender (supabase/functions/push); works while Sehati is closed.
 self.addEventListener('push', e => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch (_) {}
+  // dot on the home-screen icon until the app is opened (the app then sets the real count)
+  try { self.navigator.setAppBadge && self.navigator.setAppBadge(); } catch (_) {}
   e.waitUntil(self.registration.showNotification(d.title || 'Sehati', {
     body: d.body || '', tag: d.tag, renotify: !!d.tag, requireInteraction: true,
     icon: 'icon-192.png', badge: 'icon-192.png', vibrate: [600, 250, 600, 250, 600]

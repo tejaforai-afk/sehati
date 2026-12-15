@@ -79,6 +79,7 @@ label.lb{font-size:14px;font-weight:700;color:var(--sub);display:flex;justify-co
 .box{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);flex:none;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800}
 .dose.done{background:#f3f7f6}.dose.done .nm{color:var(--sub)}
 .dose.done .box{background:var(--ok);border-color:var(--ok)}
+.dose.open{border:2px solid var(--tl);cursor:pointer}.dose.open .box{border-color:var(--tl)}
 .dose.miss{border:2px solid var(--or)}
 .empty{text-align:center;padding:18px 12px;border:2px dashed var(--line);border-radius:14px;color:var(--sub);font-weight:600}
 /* sheets and full-screen pages */
@@ -315,7 +316,7 @@ const T={en:{
  saved:'Saved.',addedToast:'Added. Reminders start from the next meal.',chgToast:'Changes saved.',stopToast:'Stopped. Saved in History.',
  tablet:q=>q+' tablet'+(q==='1'||q==='½'?'':'s'),every:'every day',
  missed:'Missed',taken:"I've taken it",snooze:'Remind me in 10 minutes',alarmT:'Time for your medicine',
- future:'This day has not come yet.',tapHint:'Ticks appear when you tap "I\'ve taken it" on the reminder.',
+ future:'This day has not come yet.',tapHint:'Tap "I\'ve taken it" on the reminder. A medicine that is due now can also be ticked here.',tickQ:n=>'Have you taken '+n+'?',
  hStart:'Started',hStop:'Stopped',hNone:'Nothing yet.',
  myFamily:'My family',photoBox:'Packaging',photoPill:'Tablet / pill',photoChg:'Tap to change',photoS:'Optional',delayH:'Tell my family after a missed dose of',careT:'People you look after',careS:'You get an alert when they miss a medicine.',careTag:'You look after',careMeds:'Their medicines today',waTo:n=>'Send to '+n+' on WhatsApp',shareOther:'Send to someone else',testPush:'Test pop-up',pushSending:'Sending a test pop-up…',pushOk:'Sent ✓ A pop-up should appear now. If not, check the phone\'s notification settings for Chrome.',pushFail:'Pop-up failed:',pushNone:'This phone could not register for pop-ups. Turn on notifications first.',wMorning:n=>'Thank you, '+n+'! Good morning.',wNight:n=>'Well done today, '+n+'.',wStart:'Start my day',wGood:'Good night',wTaken:'doses taken',wNextMed:(m,h)=>'Next medicine: '+m+' at '+h+'.',wTomorrow:h=>'Rest well. Tomorrow\'s first dose: '+h+'.',invT:'Invite your family',invLater:'Later, add my medicine first',sendCode:'Send code',inviteS:'Share this code with a family member. They enter it in Sehati to see your doses and get alerts.',shareCode:'Share code on WhatsApp',
  shareMsg:(n,c,u)=>n+' invites you to Sehati, to help with medicine reminders.\n\n1. Open '+u+'\n   Android: use Chrome. iPhone: use Safari, tap Share › Add to Home Screen, then open Sehati from its icon.\n2. Choose "Someone in my family".\n3. Enter the code: '+c+'\n4. Tap Allow when asked about notifications.',
@@ -347,7 +348,7 @@ const T={en:{
  saved:'Tersimpan.',addedToast:'Ditambahkan. Pengingat mulai di waktu makan berikutnya.',chgToast:'Perubahan disimpan.',stopToast:'Dihentikan. Tersimpan di Riwayat.',
  tablet:q=>q+' tablet',every:'setiap hari',
  missed:'Terlewat',taken:'Sudah saya minum',snooze:'Ingatkan 10 menit lagi',alarmT:'Waktunya minum obat',
- future:'Hari ini belum tiba.',tapHint:'Centang muncul saat Anda menekan "Sudah saya minum" di pengingat.',
+ future:'Hari ini belum tiba.',tapHint:'Tekan "Sudah saya minum" di pengingat. Obat yang sedang jatuh tempo juga bisa dicentang di sini.',tickQ:n=>'Sudah minum '+n+'?',
  hStart:'Mulai',hStop:'Dihentikan',hNone:'Belum ada.',
  myFamily:'Keluarga saya',photoBox:'Kemasan',photoPill:'Tablet / pil',photoChg:'Ketuk untuk ganti',photoS:'Opsional',delayH:'Beri tahu keluarga jika obat terlewat selama',careT:'Orang yang Anda jaga',careS:'Anda akan diberi tahu jika mereka melewatkan obat.',careTag:'Anda jaga',careMeds:'Obat mereka hari ini',waTo:n=>'Kirim ke '+n+' lewat WhatsApp',shareOther:'Kirim ke orang lain',testPush:'Coba pop-up',pushSending:'Mengirim pop-up percobaan…',pushOk:'Terkirim ✓ Pop-up seharusnya muncul sekarang. Jika tidak, periksa pengaturan notifikasi Chrome di ponsel.',pushFail:'Pop-up gagal:',pushNone:'Ponsel ini belum bisa menerima pop-up. Nyalakan notifikasi dulu.',wMorning:n=>'Terima kasih, '+n+'! Selamat pagi.',wNight:n=>'Hebat hari ini, '+n+'.',wStart:'Mulai hari saya',wGood:'Selamat malam',wTaken:'dosis diminum',wNextMed:(m,h)=>'Obat berikutnya: '+m+' pukul '+h+'.',wTomorrow:h=>'Selamat beristirahat. Dosis pertama besok: '+h+'.',invT:'Undang keluarga Anda',invLater:'Nanti, tambah obat dulu',sendCode:'Kirim kode',inviteS:'Bagikan kode ini ke anggota keluarga. Mereka memasukkannya di Sehati untuk melihat dosis Anda dan menerima peringatan.',shareCode:'Bagikan kode lewat WhatsApp',
  shareMsg:(n,c,u)=>n+' mengundang Anda ke Sehati untuk membantu pengingat obat.\n\n1. Buka '+u+'\n   Android: pakai Chrome. iPhone: pakai Safari, ketuk Bagikan › Tambah ke Layar Utama, lalu buka Sehati dari ikonnya.\n2. Pilih "Anggota keluarga saya".\n3. Masukkan kode: '+c+'\n4. Ketuk Izinkan saat ditanya soal notifikasi.',
@@ -452,8 +453,12 @@ function renderCal(){
  if(!MEDS.some(m=>!m.stopped_at))$('#doses').innerHTML='<div class="empty">'+esc(t('noMeds'))+'</div><button class="btn" data-go="add">'+esc(t('addFirst'))+'</button>';
  else if(!list.length)$('#doses').innerHTML='<div class="empty">'+esc(t('noMeal')(t(mealTab)))+'</div>';
  else $('#doses').innerHTML=list.map((it,i)=>{const d=doseOf(DOSES,it,sel),miss=isMissed(it,sel,DOSES,P.notify_after);
-  return '<div class="dose'+(d?' done':'')+(miss?' miss':'')+'"><span class="box">'+(d?'✓':'')+'</span>'+(it.m.photo?medIc(it.m):'')+'<span class="grow"><span class="nm">'+esc(medName(it.m))+'</span><br><span class="ins">'+esc(t('tablet')(it.m.qty)+' · '+(it.m.timing==='after'?t('after'):t('before')).toLowerCase())+'</span></span><span class="tm">'+(d?esc(new Date(d.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})):it.time)+(miss?'<small>'+esc(t('missed'))+'</small>':'')+'</span></div>'}).join('');
- $('#calNote').textContent=list.length?t('tapHint'):'';}
+  const op=!d&&sel===today()&&nowMin()>=tmin(it.time)&&nowMin()<=tmin(it.time)+120;
+  return '<div class="dose'+(d?' done':'')+(miss?' miss':'')+(op?' open" role="button" tabindex="0" data-i="'+i:'')+'"><span class="box">'+(d?'✓':'')+'</span>'+(it.m.photo?medIc(it.m):'')+'<span class="grow"><span class="nm">'+esc(medName(it.m))+'</span><br><span class="ins">'+esc(t('tablet')(it.m.qty)+' · '+(it.m.timing==='after'?t('after'):t('before')).toLowerCase())+'</span></span><span class="tm">'+(d?esc(new Date(d.at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})):it.time)+(miss?'<small>'+esc(t('missed'))+'</small>':'')+'</span></div>'}).join('');
+ $('#calNote').textContent=list.length?t('tapHint'):'';
+ // during its alarm window (e.g. after snooze) a dose can be ticked here too, after a confirmation
+ $$('#doses .dose.open').forEach(b=>b.onclick=async()=>{const it=list[+b.dataset.i];if(!confirm(t('tickQ')(medName(it.m))))return;
+  localStorage.setItem(rkey(sel,it.k,it.time),'done');await markTaken([it],sel)})}
 $('#cal').onclick=e=>{const b=e.target.closest('[data-day]');if(!b)return;sel=b.dataset.day;mealTab=defaultMeal(sel);renderCal()};
 $('#calPrev').onclick=()=>{calStart=addDays(calStart,-14);renderCal()};
 $('#calNext').onclick=()=>{calStart=addDays(calStart,14);renderCal()};
@@ -607,7 +612,7 @@ $('#testPush').onclick=async()=>{pushing=false;await pushSub();const reg=await n
   st.textContent=mine&&mine.status>=200&&mine.status<300?t('pushOk'):t('pushFail')+' '+(mine?mine.host+' '+mine.status+' '+(mine.body||''):'no phone')}
  catch(e){st.textContent=t('pushFail')+' '+(e.message||e)}};
 // shortcut: bump VER by hand with each release; tap reloads the newest version (installed apps have no reload button)
-const VER='1.0.23';$('#ver').onclick=()=>location.reload();
+const VER='1.0.24';$('#ver').onclick=()=>location.reload();
 $('#testAlarm').onclick=()=>{const g=groups(today())[0];ring({key:null,day:today(),k:g?g.k:'b',time:tstr(nowMin()),list:g?g.list:[]})};
 $('#meAv').onclick=()=>$('#photoIn').click();
 $('#photoIn').onchange=async()=>{const f=$('#photoIn').files[0];$('#photoIn').value='';if(!f)return;const photo=await squareJpeg(f,256);await q(sb.from('profiles').update({photo}).eq('id',ME));P.photo=photo;renderMe()};

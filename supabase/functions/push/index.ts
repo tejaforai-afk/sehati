@@ -61,7 +61,7 @@ Deno.serve(async (req) => {
     const since = new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10);
     const [profiles, meds, doses, log] = await Promise.all([
       must<any[]>(sb.from('profiles').select('id,name,lang,meals,notify_after,tz').in('id', ids)),
-      must<any[]>(sb.from('medicines').select('*').in('user_id', ids)),
+      must<any[]>(sb.from('medicines').select('id,user_id,name,strength,days,meals,timing,start_date,stopped_at').in('user_id', ids)),
       must<any[]>(sb.from('doses').select('medicine_id,day,meal,at').in('user_id', ids).gte('day', since)),
       must<any[]>(sb.from('push_log').select('user_id,key').in('user_id', ids)),
     ]);

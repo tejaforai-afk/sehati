@@ -131,3 +131,6 @@ grant execute on function join_family(text, text), is_family(uuid), family_days(
 alter publication supabase_realtime add table doses;
 
 -- pop-up reminders: see push.sql
+
+-- medicine photo (small JPEG data URL)
+alter table medicines add column if not exists photo text;

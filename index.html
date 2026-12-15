@@ -9,11 +9,11 @@
 <style>
 :root{--ink:#10302c;--sub:#4b635f;--tl:#0f766e;--tlb:#e6f4f1;--line:#d5e3e0;--or:#c2410c;--orb:#fff1e8;--ok:#15803d;--bg:#f8fbfa}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;color:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
-.app{max-width:480px;margin:0 auto;height:100vh;height:100dvh;display:flex;flex-direction:column;position:relative;background:var(--bg)}
-main{flex:1;min-height:0;overflow-y:auto;padding:14px 16px 20px}
+.app{position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;display:flex;flex-direction:column;background:var(--bg)}
+main{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:14px 16px 20px}
 .view{display:none;flex-direction:column;gap:10px}.view.on{display:flex}
 .t{font-size:22px;font-weight:800;margin:0;line-height:1.25}
 .h{font-size:15px;font-weight:800;margin:8px 0 0;color:var(--sub);text-transform:uppercase;letter-spacing:.04em}
@@ -46,7 +46,7 @@ label.lb{font-size:14px;font-weight:700;color:var(--sub);display:flex;justify-co
 .sum{background:var(--tlb);color:var(--tl);border-radius:12px;padding:10px 12px;font-weight:700;font-size:14px}
 .sum.miss{background:var(--orb);color:var(--or)}
 /* tabs */
-.tabs{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#fff;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+.tabs{flex:none;display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);background:#fff;padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
 .tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;font-weight:700;color:var(--sub);padding:6px 0}
 .tabs svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tabs button.on{color:var(--tl)}
@@ -612,7 +612,7 @@ $('#testPush').onclick=async()=>{pushing=false;await pushSub();const reg=await n
   st.textContent=mine&&mine.status>=200&&mine.status<300?t('pushOk'):t('pushFail')+' '+(mine?mine.host+' '+mine.status+' '+(mine.body||''):'no phone')}
  catch(e){st.textContent=t('pushFail')+' '+(e.message||e)}};
 // shortcut: bump VER by hand with each release; tap reloads the newest version (installed apps have no reload button)
-const VER='1.0.24';$('#ver').onclick=()=>location.reload();
+const VER='1.0.25';$('#ver').onclick=()=>location.reload();
 $('#testAlarm').onclick=()=>{const g=groups(today())[0];ring({key:null,day:today(),k:g?g.k:'b',time:tstr(nowMin()),list:g?g.list:[]})};
 $('#meAv').onclick=()=>$('#photoIn').click();
 $('#photoIn').onchange=async()=>{const f=$('#photoIn').files[0];$('#photoIn').value='';if(!f)return;const photo=await squareJpeg(f,256);await q(sb.from('profiles').update({photo}).eq('id',ME));P.photo=photo;renderMe()};

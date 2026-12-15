@@ -612,7 +612,12 @@ $('#testPush').onclick=async()=>{pushing=false;await pushSub();const reg=await n
   st.textContent=mine&&mine.status>=200&&mine.status<300?t('pushOk'):t('pushFail')+' '+(mine?mine.host+' '+mine.status+' '+(mine.body||''):'no phone')}
  catch(e){st.textContent=t('pushFail')+' '+(e.message||e)}};
 // shortcut: bump VER by hand with each release; tap reloads the newest version (installed apps have no reload button)
-const VER='1.0.25';$('#ver').onclick=()=>location.reload();
+const VER='1.0.26';$('#ver').onclick=()=>location.reload();
+// auto-update: newer version on GitHub -> reload, but never during an alarm or with a form/page open
+async function checkUpdate(){try{if(ringing||document.querySelector('.page.on'))return;
+ const h=await (await fetch('index.html',{cache:'no-store'})).text(),v=(h.match(/const VER='([^']+)'/)||[])[1];
+ if(v&&v!==VER){(await navigator.serviceWorker?.getRegistration())?.update();location.reload()}}catch(e){}}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate()});setInterval(checkUpdate,30*60000);
 $('#testAlarm').onclick=()=>{const g=groups(today())[0];ring({key:null,day:today(),k:g?g.k:'b',time:tstr(nowMin()),list:g?g.list:[]})};
 $('#meAv').onclick=()=>$('#photoIn').click();
 $('#photoIn').onchange=async()=>{const f=$('#photoIn').files[0];$('#photoIn').value='';if(!f)return;const photo=await squareJpeg(f,256);await q(sb.from('profiles').update({photo}).eq('id',ME));P.photo=photo;renderMe()};

@@ -134,3 +134,4 @@ alter publication supabase_realtime add table doses;
 
 -- medicine photo (small JPEG data URL)
 alter table medicines add column if not exists photo text;
+alter table medicines add column if not exists pill_photo text;
